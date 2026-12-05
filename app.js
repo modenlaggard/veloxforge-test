@@ -46,25 +46,31 @@ function escapeHtml(value) {
 function makeElementMarkup(element) {
   if (element.type === "Script") return "";
   const text = escapeHtml(element.text || element.name);
-  const common = `id="scene-${escapeHtml(element.id)}" class="scene-element" tabindex="0" data-element-id="${escapeHtml(element.id)}" style="left:${element.x}px;top:${element.y}px;width:${element.width}px;height:${element.height}px"`;
-  if (element.type === "Text") return `<div ${common} style="left:${element.x}px;top:${element.y}px;width:${element.width}px;height:${element.height}px;display:flex;align-items:center">${text}</div>`;
-  if (element.type === "Input") return `<input ${common} type="text" placeholder="${text}" aria-label="${text}" />`;
-  if (element.type === "Scrolling Frame") return `<div ${common} class="scene-element scene-scroll" style="left:${element.x}px;top:${element.y}px;width:${element.width}px;height:${element.height}px"><div>${escapeHtml(element.name)}</div><div class="scroll-content">Scrollable area</div></div>`;
-  return `<div ${common} class="scene-element scene-frame" style="left:${element.x}px;top:${element.y}px;width:${element.width}px;height:${element.height}px"></div>`;
+  const id = escapeHtml(element.id);
+  const style = `left:${element.x}px;top:${element.y}px;width:${element.width}px;height:${element.height}px`;
+  const common = `id="scene-${id}" class="scene-element" tabindex="0" data-element-id="${id}" style="${style}"`;
+  if (element.type === "Text") return `<div ${common} class="scene-element scene-text">${text}</div>`;
+  if (element.type === "Input") return `<input ${common} class="scene-element scene-input" type="text" placeholder="${text}" aria-label="${text}" />`;
+  if (element.type === "Scrolling Frame") return `<div ${common} class="scene-element scene-scroll"><div>${escapeHtml(element.name)}</div><div class="scroll-content">Scrollable area</div></div>`;
+  return `<div ${common} class="scene-element scene-frame"></div>`;
 }
 function buildPreviewDocument() {
-  const elementsMarkup = elements.map(makeElementMarkup).join("\n");
+  const markup = elements.map(makeElementMarkup).join("\n");
   const script = project.script.replace(/<\/script/gi, "<\\/script");
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
     *{box-sizing:border-box}html,body{width:100%;height:100%;min-height:100%;margin:0}body{position:relative;overflow:auto;background:#fff;font:14px system-ui,sans-serif;color:#334155}
-    .scene-element{position:absolute;margin:0;padding:8px;color:#334155;font:14px system-ui,sans-serif;cursor:pointer;outline:0}
-    .scene-element:focus{outline:1px solid #7563ef}.scene-frame{border:1px dashed #a69bda;border-radius:4px;background:rgba(117,99,239,.035)}
-    input.scene-element{border:1px solid #b9c0ce;border-radius:5px;background:#fff}.scene-scroll{overflow:auto;border:1px solid #b9c0ce;border-radius:5px}.scroll-content{height:240px;margin-top:12px;padding:8px;background:#f1f3f8;color:#778092}
-  </style></head><body>${elementsMarkup}<script>document.addEventListener('click',e=>{const el=e.target.closest('[data-element-id]');if(el)parent.postMessage({type:'select-element',id:el.dataset.elementId},'*')});${script}<\/script></body></html>`;
+    .scene-element{position:absolute;margin:0;padding:8px;color:#334155;font:14px system-ui,sans-serif;cursor:move;outline:0;touch-action:none;user-select:none}
+    .scene-element:focus{outline:1px solid #7563ef}.scene-text{display:flex;align-items:center}.scene-frame{border:1px dashed #a69bda;border-radius:4px;background:rgba(117,99,239,.035)}
+    .scene-input{border:1px solid #b9c0ce;border-radius:5px;background:#fff}.scene-scroll{overflow:auto;border:1px solid #b9c0ce;border-radius:5px}.scroll-content{height:240px;margin-top:12px;padding:8px;background:#f1f3f8;color:#778092}
+  </style></head><body>${markup}<script>
+    let pointerActive=false;
+    document.addEventListener('pointerdown',event=>{const node=event.target.closest('[data-element-id]');if(!node)return;event.preventDefault();pointerActive=true;node.setPointerCapture?.(event.pointerId);parent.postMessage({type:'canvas-drag-start',id:node.dataset.elementId,x:event.clientX,y:event.clientY},'*')},true);
+    document.addEventListener('pointermove',event=>{if(pointerActive)parent.postMessage({type:'canvas-drag-move',x:event.clientX,y:event.clientY},'*')},true);
+    function endPointer(event){if(!pointerActive)return;pointerActive=false;parent.postMessage({type:'canvas-drag-end',x:event.clientX,y:event.clientY},'*')}
+    document.addEventListener('pointerup',endPointer,true);document.addEventListener('pointercancel',endPointer,true);
+    ${script}<\/script></body></html>`;
 }
-function runProject() {
-  preview.srcdoc = buildPreviewDocument();
-}
+function runProject() { preview.srcdoc = buildPreviewDocument(); }
 function persist() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
   localStorage.setItem(SCENE_KEY, JSON.stringify(elements));
@@ -100,8 +106,8 @@ function renderProperties(element) {
 function placeSelection(element) {
   if (!element || element.type === "Script") { selectionBox.hidden = true; return; }
   selectionBox.hidden = false;
-  selectionBox.style.left = `${element.x}px`;
-  selectionBox.style.top = `${element.y}px`;
+  selectionBox.style.left = `${element.x - canvasStage.scrollLeft}px`;
+  selectionBox.style.top = `${element.y - canvasStage.scrollTop}px`;
   selectionBox.style.width = `${element.width}px`;
   selectionBox.style.height = `${element.height}px`;
 }
@@ -129,15 +135,45 @@ function updateCanvasElement(element) {
   if (element.type === "Input") { node.placeholder = element.text || ""; node.setAttribute("aria-label", element.text || element.name); }
   placeSelection(element);
 }
+function beginDrag(element, x, y, mode = "move", source = "ui") {
+  if (!element || element.type === "Script") return;
+  selectElement(element);
+  dragState = { id: element.id, pointerX: x, pointerY: y, x: element.x, y: element.y, width: element.width, height: element.height, mode, source };
+}
+function moveElement(x, y) {
+  if (!dragState) return;
+  const element = selectedElement();
+  if (!element) return;
+  const rect = preview.getBoundingClientRect();
+  const scaleX = preview.clientWidth / Math.max(1, rect.width);
+  const scaleY = preview.clientHeight / Math.max(1, rect.height);
+  const dx = (x - dragState.pointerX) * scaleX;
+  const dy = (y - dragState.pointerY) * scaleY;
+  const mode = dragState.mode;
+  if (mode === "move") {
+    element.x = Math.max(0, Math.round(dragState.x + dx));
+    element.y = Math.max(0, Math.round(dragState.y + dy));
+  } else {
+    if (mode.includes("e")) element.width = Math.max(24, Math.round(dragState.width + dx));
+    if (mode.includes("s")) element.height = Math.max(24, Math.round(dragState.height + dy));
+    if (mode.includes("w")) { element.width = Math.max(24, Math.round(dragState.width - dx)); element.x = Math.max(0, Math.round(dragState.x + dragState.width - element.width)); }
+    if (mode.includes("n")) { element.height = Math.max(24, Math.round(dragState.height - dy)); element.y = Math.max(0, Math.round(dragState.y + dragState.height - element.height)); }
+  }
+  placeSelection(element);
+  updateCanvasElement(element);
+  for (const key of ["x", "y", "width", "height"]) propertiesForm.elements[key].value = element[key];
+}
+function stopDrag() { if (!dragState) return; dragState = null; persist(); }
 function addElement(type) {
   const count = elements.filter((element) => element.type === type).length + 1;
   const element = defaultElement(type, `${type} ${count}`);
   elements.push(element);
   closeElementMenu();
-  runProject();
   persist();
   renderTree();
   selectElement(element);
+  runProject();
+  preview.addEventListener("load", () => { if (selectedElementId === element.id) placeSelection(element); }, { once: true });
 }
 function closeElementMenu() { elementMenu.hidden = true; addButton.setAttribute("aria-expanded", "false"); }
 function resetProject() {
@@ -166,9 +202,20 @@ elementMenu.addEventListener("click", (event) => {
 document.addEventListener("click", (event) => { if (!event.target.closest(".add-element-wrap")) closeElementMenu(); });
 document.querySelector("#close-editor").addEventListener("click", () => { editorPanel.hidden = true; });
 window.addEventListener("message", (event) => {
-  if (event.source !== preview.contentWindow || event.data?.type !== "select-element") return;
-  const element = elements.find((item) => item.id === event.data.id);
-  if (element) selectElement(element);
+  if (event.source !== preview.contentWindow) return;
+  const data = event.data;
+  if (data?.type === "canvas-drag-start") {
+    const element = elements.find((item) => item.id === data.id);
+    if (element) beginDrag(element, data.x, data.y, "move", "canvas");
+  } else if (data?.type === "canvas-drag-move" && dragState?.source === "canvas") {
+    moveElement(data.x, data.y);
+  } else if (data?.type === "canvas-drag-end" && dragState?.source === "canvas") {
+    moveElement(data.x, data.y);
+    stopDrag();
+  } else if (data?.type === "select-element") {
+    const element = elements.find((item) => item.id === data.id);
+    if (element) selectElement(element);
+  }
 });
 propertiesForm.addEventListener("input", (event) => {
   const element = selectedElement();
@@ -186,35 +233,13 @@ selectionBox.addEventListener("pointerdown", (event) => {
   const element = selectedElement();
   if (!element || element.type === "Script") return;
   const handle = event.target.closest("[data-resize]");
-  dragState = { pointerX: event.clientX, pointerY: event.clientY, x: element.x, y: element.y, width: element.width, height: element.height, mode: handle?.dataset.resize || "move" };
-  selectionBox.setPointerCapture(event.pointerId);
+  beginDrag(element, event.clientX, event.clientY, handle?.dataset.resize || "move");
   event.preventDefault();
 });
-selectionBox.addEventListener("pointermove", (event) => {
-  if (!dragState) return;
-  const element = selectedElement();
-  if (!element) return;
-  const scaleX = canvasStage.clientWidth / Math.max(1, preview.clientWidth);
-  const scaleY = canvasStage.clientHeight / Math.max(1, preview.clientHeight);
-  const dx = (event.clientX - dragState.pointerX) * scaleX;
-  const dy = (event.clientY - dragState.pointerY) * scaleY;
-  const mode = dragState.mode;
-  if (mode === "move") {
-    element.x = Math.max(0, Math.round(dragState.x + dx));
-    element.y = Math.max(0, Math.round(dragState.y + dy));
-  } else {
-    if (mode.includes("e")) element.width = Math.max(24, Math.round(dragState.width + dx));
-    if (mode.includes("s")) element.height = Math.max(24, Math.round(dragState.height + dy));
-    if (mode.includes("w")) { element.width = Math.max(24, Math.round(dragState.width - dx)); element.x = Math.max(0, Math.round(dragState.x + dragState.width - element.width)); }
-    if (mode.includes("n")) { element.height = Math.max(24, Math.round(dragState.height - dy)); element.y = Math.max(0, Math.round(dragState.y + dragState.height - element.height)); }
-  }
-  placeSelection(element);
-  updateCanvasElement(element);
-  for (const key of ["x", "y", "width", "height"]) propertiesForm.elements[key].value = element[key];
-});
-function stopDrag() { if (!dragState) return; dragState = null; persist(); }
-selectionBox.addEventListener("pointerup", stopDrag);
-selectionBox.addEventListener("pointercancel", stopDrag);
+window.addEventListener("pointermove", (event) => { if (dragState?.source === "ui") moveElement(event.clientX, event.clientY); });
+window.addEventListener("pointerup", () => { if (dragState?.source === "ui") stopDrag(); });
+window.addEventListener("pointercancel", () => { if (dragState?.source === "ui") stopDrag(); });
+canvasStage.addEventListener("scroll", () => placeSelection(selectedElement()));
 editor.addEventListener("input", () => { project.script = editor.value; editorStatus.textContent = "Unsaved"; editorStatus.className = "status"; });
 editor.addEventListener("keydown", (event) => {
   if (event.key === "Tab") { event.preventDefault(); editor.setRangeText("  ", editor.selectionStart, editor.selectionEnd, "end"); editor.dispatchEvent(new Event("input")); }
@@ -226,6 +251,7 @@ document.querySelector("#run-button").addEventListener("click", runProject);
 document.querySelector("#save-button").addEventListener("click", saveProject);
 document.querySelector("#reset-button").addEventListener("click", resetProject);
 window.addEventListener("resize", () => placeSelection(selectedElement()));
+preview.addEventListener("load", () => placeSelection(selectedElement()));
 editor.value = project.script;
 renderTree();
 renderProperties(null);
