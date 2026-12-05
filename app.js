@@ -32,8 +32,9 @@ function loadScene() {
   } catch { return []; }
 }
 function normalizeElement(element) {
-  const defaults = defaultElement(element.type || "Frame", element.name || element.type || "Element");
-  return { ...defaults, ...element, x: Number(element.x ?? defaults.x), y: Number(element.y ?? defaults.y), width: Number(element.width ?? defaults.width), height: Number(element.height ?? defaults.height) };
+  const normalized = { ...defaultElement(element.type || "Frame", element.name || element.type || "Element"), ...element };
+  for (const key of ["x", "y", "width", "height"]) normalized[key] = Number(normalized[key]);
+  return normalized;
 }
 function defaultElement(type, name) {
   const sizes = { Text: [180, 42], Input: [220, 42], Frame: [240, 150], "Scrolling Frame": [260, 160], Script: [220, 90] };
@@ -63,17 +64,19 @@ function buildPreviewDocument() {
     .scene-element:focus{outline:1px solid #7563ef}.scene-text{display:flex;align-items:center}.scene-frame{border:1px dashed #a69bda;border-radius:4px;background:rgba(117,99,239,.035)}
     .scene-input{border:1px solid #b9c0ce;border-radius:5px;background:#fff}.scene-scroll{overflow:auto;border:1px solid #b9c0ce;border-radius:5px}.scroll-content{height:240px;margin-top:12px;padding:8px;background:#f1f3f8;color:#778092}
   </style></head><body>${markup}<script>
-    let pointerActive=false;
-    document.addEventListener('pointerdown',event=>{const node=event.target.closest('[data-element-id]');if(!node)return;event.preventDefault();pointerActive=true;node.setPointerCapture?.(event.pointerId);parent.postMessage({type:'canvas-drag-start',id:node.dataset.elementId,x:event.clientX,y:event.clientY},'*')},true);
-    document.addEventListener('pointermove',event=>{if(pointerActive)parent.postMessage({type:'canvas-drag-move',x:event.clientX,y:event.clientY},'*')},true);
-    function endPointer(event){if(!pointerActive)return;pointerActive=false;parent.postMessage({type:'canvas-drag-end',x:event.clientX,y:event.clientY},'*')}
+    document.addEventListener('pointerdown',event=>{const node=event.target.closest('[data-element-id]');if(!node)return;event.preventDefault();parent.postMessage({type:'canvas-drag-start',id:node.dataset.elementId,x:event.clientX,y:event.clientY},'*')},true);
+    document.addEventListener('pointermove',event=>{if(event.buttons)parent.postMessage({type:'canvas-drag-move',x:event.clientX,y:event.clientY},'*')},true);
+    function endPointer(event){parent.postMessage({type:'canvas-drag-end',x:event.clientX,y:event.clientY},'*')}
     document.addEventListener('pointerup',endPointer,true);document.addEventListener('pointercancel',endPointer,true);
+    window.addEventListener('message',event=>{if(event.data?.type!=='update-element')return;const item=event.data.element;const node=document.getElementById('scene-'+item.id);if(!node)return;Object.assign(node.style,{left:item.x+'px',top:item.y+'px',width:item.width+'px',height:item.height+'px'});if(item.type==='Text')node.textContent=item.text||item.name;if(item.type==='Input'){node.placeholder=item.text||'';node.setAttribute('aria-label',item.text||item.name)}});
     ${script}<\/script></body></html>`;
 }
 function runProject() { preview.srcdoc = buildPreviewDocument(); }
 function persist() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
-  localStorage.setItem(SCENE_KEY, JSON.stringify(elements));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
+    localStorage.setItem(SCENE_KEY, JSON.stringify(elements));
+  } catch (error) { console.error("Could not save VeloxForge project", error); }
 }
 function selectedElement() { return elements.find((element) => element.id === selectedElementId); }
 function renderTree() {
@@ -128,11 +131,8 @@ function selectElement(element) {
   }
 }
 function updateCanvasElement(element) {
-  const node = preview.contentDocument?.getElementById(`scene-${element.id}`);
-  if (!node) return;
-  Object.assign(node.style, { left: `${element.x}px`, top: `${element.y}px`, width: `${element.width}px`, height: `${element.height}px` });
-  if (element.type === "Text") node.textContent = element.text || element.name;
-  if (element.type === "Input") { node.placeholder = element.text || ""; node.setAttribute("aria-label", element.text || element.name); }
+  // The sandboxed preview has an opaque origin: update its DOM through postMessage.
+  preview.contentWindow?.postMessage({ type: "update-element", element: { ...element } }, "*");
   placeSelection(element);
 }
 function beginDrag(element, x, y, mode = "move", source = "ui") {
@@ -142,13 +142,10 @@ function beginDrag(element, x, y, mode = "move", source = "ui") {
 }
 function moveElement(x, y) {
   if (!dragState) return;
-  const element = selectedElement();
+  const element = elements.find((item) => item.id === dragState.id);
   if (!element) return;
-  const rect = preview.getBoundingClientRect();
-  const scaleX = preview.clientWidth / Math.max(1, rect.width);
-  const scaleY = preview.clientHeight / Math.max(1, rect.height);
-  const dx = (x - dragState.pointerX) * scaleX;
-  const dy = (y - dragState.pointerY) * scaleY;
+  const dx = x - dragState.pointerX;
+  const dy = y - dragState.pointerY;
   const mode = dragState.mode;
   if (mode === "move") {
     element.x = Math.max(0, Math.round(dragState.x + dx));
@@ -161,9 +158,12 @@ function moveElement(x, y) {
   }
   placeSelection(element);
   updateCanvasElement(element);
-  for (const key of ["x", "y", "width", "height"]) propertiesForm.elements[key].value = element[key];
+  if (!propertiesForm.hidden) {
+    for (const key of ["x", "y", "width", "height"]) propertiesForm.elements[key].value = element[key];
+  }
+  persist();
 }
-function stopDrag() { if (!dragState) return; dragState = null; persist(); }
+function stopDrag() { dragState = null; }
 function addElement(type) {
   const count = elements.filter((element) => element.type === type).length + 1;
   const element = defaultElement(type, `${type} ${count}`);
@@ -212,9 +212,6 @@ window.addEventListener("message", (event) => {
   } else if (data?.type === "canvas-drag-end" && dragState?.source === "canvas") {
     moveElement(data.x, data.y);
     stopDrag();
-  } else if (data?.type === "select-element") {
-    const element = elements.find((item) => item.id === data.id);
-    if (element) selectElement(element);
   }
 });
 propertiesForm.addEventListener("input", (event) => {
