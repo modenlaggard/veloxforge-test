@@ -9,10 +9,7 @@
   <body>
     <main class="studio">
       <header class="toolbar">
-        <div class="brand">
-          <span class="brand-mark">V</span>
-          <span>VeloxForge</span>
-        </div>
+        <div class="brand"><span class="brand-mark">V</span><span>VeloxForge</span></div>
         <div class="toolbar-actions">
           <button id="reset-button" class="button button-secondary" type="button">Reset</button>
           <button id="save-button" class="button button-secondary" type="button">Save</button>
@@ -25,9 +22,7 @@
           <div class="explorer-heading">
             <div class="panel-heading"><span>Explorer</span></div>
             <div class="add-element-wrap">
-              <button id="add-element-button" class="add-element-button" type="button" aria-expanded="false" aria-controls="element-menu">
-                <span aria-hidden="true">＋</span> Add element
-              </button>
+              <button id="add-element-button" class="add-element-button" type="button" aria-expanded="false" aria-controls="element-menu"><span aria-hidden="true">＋</span> Add element</button>
               <div id="element-menu" class="element-menu" role="menu" hidden>
                 <button type="button" role="menuitem" data-element="Text">Text</button>
                 <button type="button" role="menuitem" data-element="Frame">Frame</button>
@@ -37,32 +32,29 @@
               </div>
             </div>
           </div>
-          <div id="element-tree" class="element-tree" aria-live="polite">
-            <p class="empty-explorer">No elements yet. Use <strong>＋ Add element</strong> to start building.</p>
-          </div>
+          <div id="element-tree" class="element-tree" aria-live="polite"></div>
         </aside>
 
         <section class="preview-panel">
-          <div class="panel-heading preview-heading">
-            <span>Canvas</span>
-            <div class="preview-status"><span class="status-dot"></span> Live</div>
-          </div>
-          <iframe id="preview" title="App canvas" sandbox="allow-scripts"></iframe>
+          <div class="panel-heading preview-heading"><span>Canvas</span><div class="preview-status"><span class="status-dot"></span> Live</div></div>
+          <div id="canvas-shell" class="canvas-shell"><iframe id="preview" title="App canvas" sandbox="allow-scripts"></iframe></div>
         </section>
+
+        <aside id="properties-panel" class="properties-panel">
+          <div class="panel-heading"><span>Properties</span></div>
+          <div id="properties-empty" class="properties-empty">Select an element to edit its properties.</div>
+          <div id="properties-form" class="properties-form" hidden></div>
+        </aside>
 
         <section id="editor-panel" class="editor-panel script-editor-overlay" hidden>
           <div class="panel-heading editor-heading">
             <span id="active-file-name">Script</span>
-            <div class="editor-tools">
-              <span id="editor-status" class="status">Ready</span>
-              <button id="close-editor" class="icon-button" type="button" aria-label="Close script editor">×</button>
-            </div>
+            <div class="editor-tools"><span id="editor-status" class="status">Ready</span><button id="close-editor" class="icon-button" type="button" aria-label="Close script editor">×</button></div>
           </div>
           <textarea id="code-editor" aria-label="Script code editor" spellcheck="false"></textarea>
         </section>
       </section>
     </main>
-
     <script src="app.js"></script>
   </body>
 </html>
