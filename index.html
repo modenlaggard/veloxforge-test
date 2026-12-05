@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VeloxForge Studio</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="studio">
+      <header class="toolbar">
+        <div class="brand">
+          <span class="brand-mark">V</span>
+          <span>VeloxForge</span>
+        </div>
+        <div class="toolbar-actions">
+          <button id="reset-button" class="button button-secondary" type="button">Reset</button>
+          <button id="save-button" class="button button-secondary" type="button">Save</button>
+          <button id="run-button" class="button button-primary" type="button">Run</button>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <aside class="file-panel" aria-label="Project files">
+          <div class="panel-heading">
+            <span>Explorer</span>
+          </div>
+          <button class="file-item active" type="button" data-file="index">
+            <span>index.html</span>
+            <span class="file-status" aria-hidden="true">●</span>
+          </button>
+          <button class="file-item" type="button" data-file="styles">
+            <span>styles.css</span>
+            <span class="file-status" aria-hidden="true">●</span>
+          </button>
+          <button class="file-item" type="button" data-file="app">
+            <span>app.js</span>
+            <span class="file-status" aria-hidden="true">●</span>
+          </button>
+        </aside>
+
+        <section class="editor-panel">
+          <div class="panel-heading editor-heading">
+            <span id="active-file-name">index.html</span>
+            <span id="editor-status" class="status">Ready</span>
+          </div>
+          <textarea id="code-editor" aria-label="Code editor" spellcheck="false"></textarea>
+        </section>
+
+        <section class="preview-panel">
+          <div class="panel-heading preview-heading">
+            <span>Preview</span>
+            <div class="preview-status"><span class="status-dot"></span> Live</div>
+          </div>
+          <iframe id="preview" title="App preview" sandbox="allow-scripts"></iframe>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
