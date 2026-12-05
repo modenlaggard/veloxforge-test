@@ -9,7 +9,10 @@
   <body>
     <main class="studio">
       <header class="toolbar">
-        <div class="brand"><span class="brand-mark">V</span><span>VeloxForge</span></div>
+        <div class="brand">
+          <span class="brand-mark">V</span>
+          <span>VeloxForge</span>
+        </div>
         <div class="toolbar-actions">
           <button id="reset-button" class="button button-secondary" type="button">Reset</button>
           <button id="save-button" class="button button-secondary" type="button">Save</button>
@@ -22,7 +25,9 @@
           <div class="explorer-heading">
             <div class="panel-heading"><span>Explorer</span></div>
             <div class="add-element-wrap">
-              <button id="add-element-button" class="add-element-button" type="button" aria-expanded="false" aria-controls="element-menu"><span aria-hidden="true">＋</span> Add element</button>
+              <button id="add-element-button" class="add-element-button" type="button" aria-expanded="false" aria-controls="element-menu">
+                <span aria-hidden="true">＋</span> Add element
+              </button>
               <div id="element-menu" class="element-menu" role="menu" hidden>
                 <button type="button" role="menuitem" data-element="Text">Text</button>
                 <button type="button" role="menuitem" data-element="Frame">Frame</button>
@@ -36,7 +41,10 @@
         </aside>
 
         <section class="preview-panel">
-          <div class="panel-heading preview-heading"><span>Canvas</span><div class="preview-status"><span class="status-dot"></span> Live</div></div>
+          <div class="panel-heading preview-heading">
+            <span>Canvas</span>
+            <div class="preview-status"><span class="status-dot"></span> Live</div>
+          </div>
           <div id="canvas-stage" class="canvas-stage">
             <iframe id="preview" title="App canvas" sandbox="allow-scripts"></iframe>
             <div id="selection-box" class="selection-box" hidden aria-label="Selected element; drag to move, use handles to resize">
@@ -67,7 +75,10 @@
         <section id="editor-panel" class="editor-panel script-editor-overlay" hidden>
           <div class="panel-heading editor-heading">
             <span id="active-file-name">Script</span>
-            <div class="editor-tools"><span id="editor-status" class="status">Ready</span><button id="close-editor" class="icon-button" type="button" aria-label="Close script editor">×</button></div>
+            <div class="editor-tools">
+              <span id="editor-status" class="status">Ready</span>
+              <button id="close-editor" class="icon-button" type="button" aria-label="Close script editor">×</button>
+            </div>
           </div>
           <textarea id="code-editor" aria-label="Script code editor" spellcheck="false"></textarea>
         </section>
