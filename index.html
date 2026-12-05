@@ -37,13 +37,31 @@
 
         <section class="preview-panel">
           <div class="panel-heading preview-heading"><span>Canvas</span><div class="preview-status"><span class="status-dot"></span> Live</div></div>
-          <div id="canvas-shell" class="canvas-shell"><iframe id="preview" title="App canvas" sandbox="allow-scripts"></iframe></div>
+          <div id="canvas-stage" class="canvas-stage">
+            <iframe id="preview" title="App canvas" sandbox="allow-scripts"></iframe>
+            <div id="selection-box" class="selection-box" hidden aria-label="Selected element; drag to move, use handles to resize">
+              <span class="resize-handle handle-nw" data-resize="nw"></span>
+              <span class="resize-handle handle-ne" data-resize="ne"></span>
+              <span class="resize-handle handle-sw" data-resize="sw"></span>
+              <span class="resize-handle handle-se" data-resize="se"></span>
+            </div>
+          </div>
         </section>
 
-        <aside id="properties-panel" class="properties-panel">
+        <aside id="properties-panel" class="properties-panel" aria-label="Properties">
           <div class="panel-heading"><span>Properties</span></div>
           <div id="properties-empty" class="properties-empty">Select an element to edit its properties.</div>
-          <div id="properties-form" class="properties-form" hidden></div>
+          <form id="properties-form" class="properties-form" hidden>
+            <div class="property-group"><span class="property-label">Element</span><span id="property-type" class="property-type"></span></div>
+            <label class="property-field"><span>Name</span><input name="name" type="text" autocomplete="off" /></label>
+            <label id="text-property" class="property-field"><span id="text-label">Text</span><input name="text" type="text" autocomplete="off" /></label>
+            <div id="position-properties" class="property-grid">
+              <label class="property-field"><span>X</span><input name="x" type="number" min="0" step="1" /></label>
+              <label class="property-field"><span>Y</span><input name="y" type="number" min="0" step="1" /></label>
+              <label class="property-field"><span>Width</span><input name="width" type="number" min="24" step="1" /></label>
+              <label class="property-field"><span>Height</span><input name="height" type="number" min="24" step="1" /></label>
+            </div>
+          </form>
         </aside>
 
         <section id="editor-panel" class="editor-panel script-editor-overlay" hidden>

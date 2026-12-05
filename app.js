@@ -1,30 +1,6 @@
 const STORAGE_KEY = "veloxforge-project-v1";
 const SCENE_KEY = "veloxforge-scene-v1";
-
-const starterFiles = {
-  index: {
-    name: "index.html",
-    content: `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My VeloxForge App</title>
-  </head>
-  <body>
-    <main class="card">
-      <p class="eyebrow">VeloxForge</p>
-      <h1>Build your app</h1>
-      <p>Edit this HTML, CSS, and JavaScript. Your app updates as you run it.</p>
-      <button id="hello-button">Create something</button>
-      <p id="message"></p>
-    </main>
-  </body>
-</html>`,
-  },
-  styles: { name: "styles.css", content: "" },
-  app: { name: "app.js", content: "// Add your app behavior here.\n" },
-};
+const DEFAULT_SCRIPT = "// Add your app behavior here.\n";
 
 const editor = document.querySelector("#code-editor");
 const preview = document.querySelector("#preview");
@@ -33,200 +9,224 @@ const editorStatus = document.querySelector("#editor-status");
 const elementTree = document.querySelector("#element-tree");
 const addButton = document.querySelector("#add-element-button");
 const elementMenu = document.querySelector("#element-menu");
-let files = loadFiles();
+const propertiesForm = document.querySelector("#properties-form");
+const propertiesEmpty = document.querySelector("#properties-empty");
+const selectionBox = document.querySelector("#selection-box");
+const canvasStage = document.querySelector("#canvas-stage");
+
+let project = loadProject();
 let elements = loadScene();
-let activeFile = "app";
 let selectedElementId = null;
+let dragState = null;
 
-function cloneStarterFiles() {
-  return JSON.parse(JSON.stringify(starterFiles));
-}
-
-function loadFiles() {
+function loadProject() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    const parsed = saved ? JSON.parse(saved) : null;
-    return parsed?.index && parsed?.styles && parsed?.app ? parsed : cloneStarterFiles();
-  } catch {
-    return cloneStarterFiles();
-  }
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    return { script: typeof saved.script === "string" ? saved.script : DEFAULT_SCRIPT };
+  } catch { return { script: DEFAULT_SCRIPT }; }
 }
-
 function loadScene() {
   try {
     const saved = JSON.parse(localStorage.getItem(SCENE_KEY) || "[]");
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
+    return Array.isArray(saved) ? saved.map(normalizeElement) : [];
+  } catch { return []; }
 }
-
-function escapeForPreview(value) {
-  return value.replace(/<\/script/gi, "<\\/script");
+function normalizeElement(element) {
+  const defaults = defaultElement(element.type || "Frame", element.name || element.type || "Element");
+  return { ...defaults, ...element, x: Number(element.x ?? defaults.x), y: Number(element.y ?? defaults.y), width: Number(element.width ?? defaults.width), height: Number(element.height ?? defaults.height) };
 }
-
+function defaultElement(type, name) {
+  const sizes = { Text: [180, 42], Input: [220, 42], Frame: [240, 150], "Scrolling Frame": [260, 160], Script: [220, 90] };
+  const [width, height] = sizes[type] || sizes.Frame;
+  return { id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`, type, name, text: type === "Text" ? "Text" : type === "Input" ? "Enter text..." : name, x: 70, y: 70, width, height };
+}
 function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[character]);
+  return String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 }
-
-function sceneMarkup() {
-  return elements.filter((element) => element.type !== "Script").map((element) => {
-    const label = escapeHtml(element.name);
-    if (element.type === "Text") return `<p class="vf-element vf-text">${label}</p>`;
-    if (element.type === "Input") return `<input class="vf-element vf-input" placeholder="${label}" aria-label="${label}" />`;
-    if (element.type === "Scrolling Frame") return `<div class="vf-element vf-scroll"><div>${label}</div><div class="vf-scroll-content">Scrolling content</div></div>`;
-    return `<div class="vf-element vf-frame">${label}</div>`;
-  }).join("\n");
+function makeElementMarkup(element) {
+  if (element.type === "Script") return "";
+  const text = escapeHtml(element.text || element.name);
+  const common = `id="scene-${escapeHtml(element.id)}" class="scene-element" tabindex="0" data-element-id="${escapeHtml(element.id)}" style="left:${element.x}px;top:${element.y}px;width:${element.width}px;height:${element.height}px"`;
+  if (element.type === "Text") return `<div ${common} style="left:${element.x}px;top:${element.y}px;width:${element.width}px;height:${element.height}px;display:flex;align-items:center">${text}</div>`;
+  if (element.type === "Input") return `<input ${common} type="text" placeholder="${text}" aria-label="${text}" />`;
+  if (element.type === "Scrolling Frame") return `<div ${common} class="scene-element scene-scroll" style="left:${element.x}px;top:${element.y}px;width:${element.width}px;height:${element.height}px"><div>${escapeHtml(element.name)}</div><div class="scroll-content">Scrollable area</div></div>`;
+  return `<div ${common} class="scene-element scene-frame" style="left:${element.x}px;top:${element.y}px;width:${element.width}px;height:${element.height}px"></div>`;
 }
-
 function buildPreviewDocument() {
-  let html = files.index.content;
-  const sceneStyles = `<style>
-    .vf-element { font: 14px system-ui, sans-serif; color: #334155; }
-    .vf-text { margin: 12px; }
-    .vf-frame { min-height: 90px; margin: 12px; padding: 14px; border: 1px dashed #8b83c6; border-radius: 8px; background: #f8f7ff; }
-    .vf-input { display: block; margin: 12px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; }
-    .vf-scroll { height: 120px; overflow: auto; margin: 12px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
-    .vf-scroll-content { height: 220px; margin-top: 12px; padding: 10px; background: #f1f5f9; }
-  </style>`;
-  const styleTag = `<style>${escapeForPreview(files.styles.content)}</style>${sceneStyles}`;
-  const scriptTag = `<script>${escapeForPreview(files.app.content)}<\/script>`;
-  if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, `${styleTag}</head>`);
-  else html = `${styleTag}${html}`;
-  const elementsMarkup = sceneMarkup();
-  if (/<body[^>]*>/i.test(html)) html = html.replace(/<body([^>]*)>/i, `<body$1>${elementsMarkup}`);
-  if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, `${scriptTag}</body>`);
-  else html += scriptTag;
-  return html;
+  const elementsMarkup = elements.map(makeElementMarkup).join("\n");
+  const script = project.script.replace(/<\/script/gi, "<\\/script");
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+    *{box-sizing:border-box}html,body{width:100%;height:100%;min-height:100%;margin:0}body{position:relative;overflow:auto;background:#fff;font:14px system-ui,sans-serif;color:#334155}
+    .scene-element{position:absolute;margin:0;padding:8px;color:#334155;font:14px system-ui,sans-serif;cursor:pointer;outline:0}
+    .scene-element:focus{outline:1px solid #7563ef}.scene-frame{border:1px dashed #a69bda;border-radius:4px;background:rgba(117,99,239,.035)}
+    input.scene-element{border:1px solid #b9c0ce;border-radius:5px;background:#fff}.scene-scroll{overflow:auto;border:1px solid #b9c0ce;border-radius:5px}.scroll-content{height:240px;margin-top:12px;padding:8px;background:#f1f3f8;color:#778092}
+  </style></head><body>${elementsMarkup}<script>document.addEventListener('click',e=>{const el=e.target.closest('[data-element-id]');if(el)parent.postMessage({type:'select-element',id:el.dataset.elementId},'*')});${script}<\/script></body></html>`;
 }
-
 function runProject() {
-  files.app.content = editor.value;
   preview.srcdoc = buildPreviewDocument();
-  editorStatus.textContent = "Running";
-  editorStatus.className = "status saved";
 }
-
-function saveProject() {
-  files.app.content = editor.value;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(files));
+function persist() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
   localStorage.setItem(SCENE_KEY, JSON.stringify(elements));
-  editorStatus.textContent = "Saved";
-  editorStatus.className = "status saved";
 }
-
+function selectedElement() { return elements.find((element) => element.id === selectedElementId); }
 function renderTree() {
-  if (elements.length === 0) {
+  if (!elements.length) {
     elementTree.innerHTML = '<p class="empty-explorer">No elements yet. Use <strong>＋ Add element</strong> to start building.</p>';
     return;
   }
   elementTree.replaceChildren(...elements.map((element) => {
     const button = document.createElement("button");
+    const icon = element.type === "Script" ? "⌘" : element.type === "Text" ? "T" : element.type === "Input" ? "▱" : element.type === "Scrolling Frame" ? "▤" : "□";
     button.className = `element-row${element.id === selectedElementId ? " selected" : ""}`;
     button.type = "button";
-    button.dataset.elementId = element.id;
-    button.innerHTML = `<span class="element-icon" aria-hidden="true">${element.type === "Script" ? "⌘" : element.type === "Text" ? "T" : element.type === "Input" ? "▱" : element.type === "Scrolling Frame" ? "▤" : "□"}</span><span>${escapeHtml(element.name)}</span>`;
+    button.innerHTML = `<span class="element-icon" aria-hidden="true">${icon}</span><span>${escapeHtml(element.name)}</span>`;
     button.addEventListener("click", () => selectElement(element));
     return button;
   }));
 }
-
+function renderProperties(element) {
+  propertiesEmpty.hidden = Boolean(element);
+  propertiesForm.hidden = !element || element.type === "Script";
+  if (!element || element.type === "Script") return;
+  document.querySelector("#property-type").textContent = element.type;
+  propertiesForm.elements.name.value = element.name;
+  const isTextLike = element.type === "Text" || element.type === "Input";
+  document.querySelector("#text-property").hidden = !isTextLike;
+  document.querySelector("#text-label").textContent = element.type === "Input" ? "Placeholder" : "Text";
+  propertiesForm.elements.text.value = element.text || "";
+  for (const key of ["x", "y", "width", "height"]) propertiesForm.elements[key].value = element[key];
+}
+function placeSelection(element) {
+  if (!element || element.type === "Script") { selectionBox.hidden = true; return; }
+  selectionBox.hidden = false;
+  selectionBox.style.left = `${element.x}px`;
+  selectionBox.style.top = `${element.y}px`;
+  selectionBox.style.width = `${element.width}px`;
+  selectionBox.style.height = `${element.height}px`;
+}
 function selectElement(element) {
   selectedElementId = element.id;
   renderTree();
+  renderProperties(element);
   if (element.type === "Script") {
-    activeFile = "app";
-    editor.value = files.app.content;
+    editor.value = project.script;
     editorStatus.textContent = "Ready";
     editorStatus.className = "status";
     editorPanel.hidden = false;
+    selectionBox.hidden = true;
     editor.focus();
   } else {
     editorPanel.hidden = true;
+    placeSelection(element);
   }
 }
-
+function updateCanvasElement(element) {
+  const node = preview.contentDocument?.getElementById(`scene-${element.id}`);
+  if (!node) return;
+  Object.assign(node.style, { left: `${element.x}px`, top: `${element.y}px`, width: `${element.width}px`, height: `${element.height}px` });
+  if (element.type === "Text") node.textContent = element.text || element.name;
+  if (element.type === "Input") { node.placeholder = element.text || ""; node.setAttribute("aria-label", element.text || element.name); }
+  placeSelection(element);
+}
 function addElement(type) {
   const count = elements.filter((element) => element.type === type).length + 1;
-  const name = type === "Script" ? `Script ${count}` : `${type} ${count}`;
-  const element = { id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, type, name };
+  const element = defaultElement(type, `${type} ${count}`);
   elements.push(element);
-  selectedElementId = element.id;
-  renderTree();
   closeElementMenu();
-  if (type === "Script") selectElement(element);
   runProject();
-  localStorage.setItem(SCENE_KEY, JSON.stringify(elements));
+  persist();
+  renderTree();
+  selectElement(element);
 }
-
-function closeElementMenu() {
-  elementMenu.hidden = true;
-  addButton.setAttribute("aria-expanded", "false");
-}
-
+function closeElementMenu() { elementMenu.hidden = true; addButton.setAttribute("aria-expanded", "false"); }
 function resetProject() {
   if (!confirm("Reset the project and remove all added elements?")) return;
-  files = cloneStarterFiles();
+  project = { script: DEFAULT_SCRIPT };
   elements = [];
   selectedElementId = null;
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(SCENE_KEY);
-  editor.value = files.app.content;
+  editor.value = project.script;
   editorPanel.hidden = true;
+  selectionBox.hidden = true;
   renderTree();
+  renderProperties(null);
   runProject();
-  editorStatus.textContent = "Reset";
 }
-
 addButton.addEventListener("click", () => {
   const open = elementMenu.hidden;
   elementMenu.hidden = !open;
   addButton.setAttribute("aria-expanded", String(open));
 });
-
 elementMenu.addEventListener("click", (event) => {
   const choice = event.target.closest("[data-element]");
   if (choice) addElement(choice.dataset.element);
 });
-
-document.addEventListener("click", (event) => {
-  if (!event.target.closest(".add-element-wrap")) closeElementMenu();
+document.addEventListener("click", (event) => { if (!event.target.closest(".add-element-wrap")) closeElementMenu(); });
+document.querySelector("#close-editor").addEventListener("click", () => { editorPanel.hidden = true; });
+window.addEventListener("message", (event) => {
+  if (event.source !== preview.contentWindow || event.data?.type !== "select-element") return;
+  const element = elements.find((item) => item.id === event.data.id);
+  if (element) selectElement(element);
 });
-
-document.querySelector("#close-editor").addEventListener("click", () => {
-  editorPanel.hidden = true;
-  selectedElementId = null;
+propertiesForm.addEventListener("input", (event) => {
+  const element = selectedElement();
+  if (!element) return;
+  const { name, value } = event.target;
+  if (name === "x" || name === "y") element[name] = Math.max(0, Number(value) || 0);
+  else if (name === "width" || name === "height") element[name] = Math.max(24, Number(value) || 24);
+  else if (name === "name" || name === "text") element[name] = value;
   renderTree();
+  updateCanvasElement(element);
+  persist();
 });
-
-editor.addEventListener("input", () => {
-  files.app.content = editor.value;
-  editorStatus.textContent = "Unsaved";
-  editorStatus.className = "status";
+selectionBox.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return;
+  const element = selectedElement();
+  if (!element || element.type === "Script") return;
+  const handle = event.target.closest("[data-resize]");
+  dragState = { pointerX: event.clientX, pointerY: event.clientY, x: element.x, y: element.y, width: element.width, height: element.height, mode: handle?.dataset.resize || "move" };
+  selectionBox.setPointerCapture(event.pointerId);
+  event.preventDefault();
 });
-
+selectionBox.addEventListener("pointermove", (event) => {
+  if (!dragState) return;
+  const element = selectedElement();
+  if (!element) return;
+  const scaleX = canvasStage.clientWidth / Math.max(1, preview.clientWidth);
+  const scaleY = canvasStage.clientHeight / Math.max(1, preview.clientHeight);
+  const dx = (event.clientX - dragState.pointerX) * scaleX;
+  const dy = (event.clientY - dragState.pointerY) * scaleY;
+  const mode = dragState.mode;
+  if (mode === "move") {
+    element.x = Math.max(0, Math.round(dragState.x + dx));
+    element.y = Math.max(0, Math.round(dragState.y + dy));
+  } else {
+    if (mode.includes("e")) element.width = Math.max(24, Math.round(dragState.width + dx));
+    if (mode.includes("s")) element.height = Math.max(24, Math.round(dragState.height + dy));
+    if (mode.includes("w")) { element.width = Math.max(24, Math.round(dragState.width - dx)); element.x = Math.max(0, Math.round(dragState.x + dragState.width - element.width)); }
+    if (mode.includes("n")) { element.height = Math.max(24, Math.round(dragState.height - dy)); element.y = Math.max(0, Math.round(dragState.y + dragState.height - element.height)); }
+  }
+  placeSelection(element);
+  updateCanvasElement(element);
+  for (const key of ["x", "y", "width", "height"]) propertiesForm.elements[key].value = element[key];
+});
+function stopDrag() { if (!dragState) return; dragState = null; persist(); }
+selectionBox.addEventListener("pointerup", stopDrag);
+selectionBox.addEventListener("pointercancel", stopDrag);
+editor.addEventListener("input", () => { project.script = editor.value; editorStatus.textContent = "Unsaved"; editorStatus.className = "status"; });
 editor.addEventListener("keydown", (event) => {
-  if (event.key === "Tab") {
-    event.preventDefault();
-    editor.setRangeText("  ", editor.selectionStart, editor.selectionEnd, "end");
-    editor.dispatchEvent(new Event("input"));
-  }
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
-    event.preventDefault();
-    saveProject();
-  }
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "enter") {
-    event.preventDefault();
-    runProject();
-  }
+  if (event.key === "Tab") { event.preventDefault(); editor.setRangeText("  ", editor.selectionStart, editor.selectionEnd, "end"); editor.dispatchEvent(new Event("input")); }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") { event.preventDefault(); saveProject(); }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "enter") { event.preventDefault(); runProject(); }
 });
-
+function saveProject() { project.script = editor.value; persist(); editorStatus.textContent = "Saved"; editorStatus.className = "status saved"; }
 document.querySelector("#run-button").addEventListener("click", runProject);
 document.querySelector("#save-button").addEventListener("click", saveProject);
 document.querySelector("#reset-button").addEventListener("click", resetProject);
-
-editor.value = files.app.content;
+window.addEventListener("resize", () => placeSelection(selectedElement()));
+editor.value = project.script;
 renderTree();
+renderProperties(null);
 runProject();
