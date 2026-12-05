@@ -21,38 +21,44 @@
       </header>
 
       <section class="workspace">
-        <aside class="file-panel" aria-label="Project files">
-          <div class="panel-heading">
-            <span>Explorer</span>
+        <aside class="file-panel" aria-label="Project Explorer">
+          <div class="explorer-heading">
+            <div class="panel-heading"><span>Explorer</span></div>
+            <div class="add-element-wrap">
+              <button id="add-element-button" class="add-element-button" type="button" aria-expanded="false" aria-controls="element-menu">
+                <span aria-hidden="true">＋</span> Add element
+              </button>
+              <div id="element-menu" class="element-menu" role="menu" hidden>
+                <button type="button" role="menuitem" data-element="Text">Text</button>
+                <button type="button" role="menuitem" data-element="Frame">Frame</button>
+                <button type="button" role="menuitem" data-element="Input">Input</button>
+                <button type="button" role="menuitem" data-element="Scrolling Frame">Scrolling Frame</button>
+                <button type="button" role="menuitem" data-element="Script">Script</button>
+              </div>
+            </div>
           </div>
-          <button class="file-item active" type="button" data-file="index">
-            <span>index.html</span>
-            <span class="file-status" aria-hidden="true">●</span>
-          </button>
-          <button class="file-item" type="button" data-file="styles">
-            <span>styles.css</span>
-            <span class="file-status" aria-hidden="true">●</span>
-          </button>
-          <button class="file-item" type="button" data-file="app">
-            <span>app.js</span>
-            <span class="file-status" aria-hidden="true">●</span>
-          </button>
+          <div id="element-tree" class="element-tree" aria-live="polite">
+            <p class="empty-explorer">No elements yet. Use <strong>＋ Add element</strong> to start building.</p>
+          </div>
         </aside>
-
-        <section class="editor-panel">
-          <div class="panel-heading editor-heading">
-            <span id="active-file-name">index.html</span>
-            <span id="editor-status" class="status">Ready</span>
-          </div>
-          <textarea id="code-editor" aria-label="Code editor" spellcheck="false"></textarea>
-        </section>
 
         <section class="preview-panel">
           <div class="panel-heading preview-heading">
-            <span>Preview</span>
+            <span>Canvas</span>
             <div class="preview-status"><span class="status-dot"></span> Live</div>
           </div>
-          <iframe id="preview" title="App preview" sandbox="allow-scripts"></iframe>
+          <iframe id="preview" title="App canvas" sandbox="allow-scripts"></iframe>
+        </section>
+
+        <section id="editor-panel" class="editor-panel script-editor-overlay" hidden>
+          <div class="panel-heading editor-heading">
+            <span id="active-file-name">Script</span>
+            <div class="editor-tools">
+              <span id="editor-status" class="status">Ready</span>
+              <button id="close-editor" class="icon-button" type="button" aria-label="Close script editor">×</button>
+            </div>
+          </div>
+          <textarea id="code-editor" aria-label="Script code editor" spellcheck="false"></textarea>
         </section>
       </section>
     </main>
