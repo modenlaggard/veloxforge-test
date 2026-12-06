@@ -1,30 +1,33 @@
-# VeloxForge
+# VeloxForge Studio
 
-VeloxForge is a browser-based application studio for creating, editing, and previewing small web apps without using a terminal.
+VeloxForge is a lightweight visual interface builder. The web UI also runs as a native desktop app using Tauri 2.
 
-## Features
+## Run as a desktop app
 
-- Split HTML, CSS, and JavaScript editor
-- Live preview in a sandboxed iframe
-- Local project saving with `localStorage`
-- Run, save, reset, and keyboard shortcuts
-- Responsive application studio interface
+Install Rust and the Tauri system prerequisites for your operating system first:
+https://v2.tauri.app/start/prerequisites/
 
-## Run locally
+From the repository root, install the Tauri CLI and launch the app:
 
-Open `index.html` in a modern browser, or serve the directory with any local static server:
-
-```bash
-python3 -m http.server 4173
+```sh
+cargo install tauri-cli --version '^2' --locked
+cargo tauri dev
 ```
 
-Then visit `http://localhost:4173`.
+To build distributable packages for the current operating system:
 
-## Usage
+```sh
+cargo tauri build
+```
 
-1. Select `index.html`, `styles.css`, or `app.js` in the Explorer.
-2. Edit the file in the code panel.
-3. Press **Run**, or use `Ctrl+Enter` / `Cmd+Enter`.
-4. Press **Save**, or use `Ctrl+S` / `Cmd+S`, to store the project locally.
+Packaged installers and bundles are written under `target/release/bundle/`. Build on each target OS to produce its native packages (for example, build the Linux package on Linux Mint and the Windows installer on Windows).
 
-> This prototype runs in the browser. WebAssembly support can be added in a later milestone.
+## Run the web version
+
+```sh
+python3 -m http.server 4174
+```
+
+Then open http://127.0.0.1:4174.
+
+Project scripts and scene elements are saved in the webview's local storage on that computer. Export or copy project data separately to move it between computers.

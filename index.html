@@ -9,54 +9,69 @@
   <body>
     <main class="studio">
       <header class="toolbar">
-        <div class="brand">
-          <span class="brand-mark">V</span>
-          <span>VeloxForge</span>
-        </div>
+        <div class="brand"><span class="brand-mark">V</span><span>VeloxForge</span></div>
         <div class="toolbar-actions">
           <button id="reset-button" class="button button-secondary" type="button">Reset</button>
           <button id="save-button" class="button button-secondary" type="button">Save</button>
           <button id="run-button" class="button button-primary" type="button">Run</button>
         </div>
       </header>
-
       <section class="workspace">
-        <aside class="file-panel" aria-label="Project files">
-          <div class="panel-heading">
-            <span>Explorer</span>
+        <aside class="file-panel" aria-label="Project Explorer">
+          <div class="explorer-heading">
+            <div class="panel-heading"><span>Explorer</span></div>
+            <div class="add-element-wrap">
+              <button id="add-element-button" class="add-element-button" type="button" aria-expanded="false" aria-controls="element-menu"><span aria-hidden="true">＋</span> Add element</button>
+              <div id="element-menu" class="element-menu" role="menu" hidden>
+                <button type="button" role="menuitem" data-element="Text">Text</button>
+                <button type="button" role="menuitem" data-element="Frame">Frame</button>
+                <button type="button" role="menuitem" data-element="Input">Input</button>
+                <button type="button" role="menuitem" data-element="Scrolling Frame">Scrolling Frame</button>
+                <button type="button" role="menuitem" data-element="Script">Script</button>
+              </div>
+            </div>
           </div>
-          <button class="file-item active" type="button" data-file="index">
-            <span>index.html</span>
-            <span class="file-status" aria-hidden="true">●</span>
-          </button>
-          <button class="file-item" type="button" data-file="styles">
-            <span>styles.css</span>
-            <span class="file-status" aria-hidden="true">●</span>
-          </button>
-          <button class="file-item" type="button" data-file="app">
-            <span>app.js</span>
-            <span class="file-status" aria-hidden="true">●</span>
-          </button>
+          <div id="element-tree" class="element-tree" aria-live="polite"></div>
         </aside>
-
-        <section class="editor-panel">
-          <div class="panel-heading editor-heading">
-            <span id="active-file-name">index.html</span>
-            <span id="editor-status" class="status">Ready</span>
-          </div>
-          <textarea id="code-editor" aria-label="Code editor" spellcheck="false"></textarea>
-        </section>
-
         <section class="preview-panel">
-          <div class="panel-heading preview-heading">
-            <span>Preview</span>
-            <div class="preview-status"><span class="status-dot"></span> Live</div>
+          <div class="panel-heading preview-heading"><span>Canvas</span><div class="preview-status"><span class="status-dot"></span> Live</div></div>
+          <div id="canvas-stage" class="canvas-stage">
+            <iframe id="preview" title="App canvas" sandbox="allow-scripts"></iframe>
+            <div id="selection-box" class="selection-box" hidden aria-label="Selected element; drag to move, use handles to resize">
+              <span class="resize-handle handle-nw" data-resize="nw"></span><span class="resize-handle handle-ne" data-resize="ne"></span>
+              <span class="resize-handle handle-sw" data-resize="sw"></span><span class="resize-handle handle-se" data-resize="se"></span>
+            </div>
           </div>
-          <iframe id="preview" title="App preview" sandbox="allow-scripts"></iframe>
+        </section>
+        <aside id="properties-panel" class="properties-panel" aria-label="Properties">
+          <div class="panel-heading"><span>Properties</span></div>
+          <div id="properties-empty" class="properties-empty">Select an element to edit its properties.</div>
+          <form id="properties-form" class="properties-form" hidden>
+            <div class="property-group"><span class="property-label">Element</span><span id="property-type" class="property-type"></span></div>
+            <label class="property-field"><span>Name</span><input name="name" type="text" autocomplete="off" /></label>
+            <label id="text-property" class="property-field"><span id="text-label">Text</span><input name="text" type="text" autocomplete="off" /></label>
+            <div class="property-grid">
+              <label class="property-field"><span>X</span><input name="x" type="number" min="0" step="1" /></label>
+              <label class="property-field"><span>Y</span><input name="y" type="number" min="0" step="1" /></label>
+              <label class="property-field"><span>Width</span><input name="width" type="number" min="24" step="1" /></label>
+              <label class="property-field"><span>Height</span><input name="height" type="number" min="24" step="1" /></label>
+            </div>
+            <div class="property-divider"></div>
+            <label class="property-field"><span>Text color</span><input name="textColor" type="color" /></label>
+            <label class="property-field"><span>Background color</span><input name="backgroundColor" type="color" /></label>
+            <label class="property-field"><span>Font size (px)</span><input name="fontSize" type="number" min="8" max="96" step="1" /></label>
+            <label class="property-field"><span>Font weight</span><select name="fontWeight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option></select></label>
+            <label class="property-field"><span>Text alignment</span><select name="textAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+            <label class="property-field"><span>Corner radius (px)</span><input name="borderRadius" type="number" min="0" max="100" step="1" /></label>
+          </form>
+        </aside>
+        <section id="editor-panel" class="editor-panel script-editor-overlay" hidden>
+          <div class="panel-heading editor-heading"><span id="active-file-name">Script</span><div class="editor-tools"><span id="editor-status" class="status">Ready</span><button id="close-editor" class="icon-button" type="button" aria-label="Close script editor">×</button></div></div>
+          <textarea id="code-editor" aria-label="Script code editor" spellcheck="false"></textarea>
         </section>
       </section>
     </main>
-
     <script src="app.js"></script>
+    <script src="preview-init.js"></script>
   </body>
 </html>
