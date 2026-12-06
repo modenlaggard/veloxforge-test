@@ -6,7 +6,12 @@
   <meta name="theme-color" content="#0b0c12" />
   <title>VeloxForge — Projects</title>
   <style>
-    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f2f1f8;background:#0b0c12;font-synthesis:none;--muted:#9291a0;--line:#ffffff13;--purple:#7966ed}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% -20%,#6652cf20,transparent 42%),#0b0c12}.layout{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:230px;display:flex;flex-direction:column;padding:22px 15px;background:#0e0f15;border-right:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px;padding:0 9px 28px;color:#f6f4ff;text-decoration:none;font-size:16px;font-weight:750}.mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(140deg,#9b88ff,#5943d8);font-size:18px}.label{margin:4px 10px 10px;color:#686978;font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}.nav{display:grid;gap:4px}.nav a{display:flex;gap:11px;align-items:center;padding:11px;border-radius:8px;color:#a6a6b5;text-decoration:none;font-size:12px}.nav a.active,.nav a:hover{background:#7866ed1b;color:#e3ddff}.spacer{flex:1}.profile{padding:14px 8px 0;border-top:1px solid var(--line);color:#aaa;font-size:11px}.main{max-width:1300px;margin-left:230px;padding:0 48px 60px}.topbar{height:70px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);color:#aaa;font-size:12px}.button{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff09;color:#eee;text-decoration:none;font-size:12px;font-weight:650;cursor:pointer}.button:hover{background:#ffffff15}.primary{border-color:#7966ed;background:linear-gradient(135deg,#8270f3,#634ddd)}.welcome{padding:38px 0 25px}.welcome h1{margin:0 0 7px;font-size:28px;letter-spacing:-.04em}.welcome p{margin:0;color:var(--muted);font-size:12px}.section-head{display:flex;justify-content:space-between;align-items:end;margin:22px 0 13px}.section-head h2{margin:0;font-size:15px}.section-head p{margin:5px 0 0;color:#858493;font-size:11px}.project-list{overflow:hidden;border:1px solid var(--line);border-radius:11px;background:#11121a}.project{min-height:68px;display:flex;align-items:center;gap:13px;padding:12px 15px;border-bottom:1px solid var(--line)}.project:last-child{border-bottom:0}.project-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:9px;background:#806df01b;color:#b7aaff;font-size:17px}.project-copy{flex:1;min-width:0}.project-copy strong{display:block;overflow:hidden;color:#e6e5ed;font-size:12px;text-overflow:ellipsis;white-space:nowrap}.project-copy small{display:block;margin-top:4px;color:#818190;font-size:10px}.project-actions{display:flex;gap:7px}.project-actions .button{min-height:32px;padding:0 10px;font-size:10px}.empty{padding:27px;text-align:center;color:#9291a0;font-size:12px}.templates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.template{min-height:128px;padding:16px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(145deg,#151620,#11121a)}.template-icon{width:35px;height:35px;display:grid;place-items:center;margin-bottom:12px;border-radius:9px;background:#806df01b;color:#b7aaff;font-size:16px}.template h3{margin:0 0 5px;font-size:12px}.template p{margin:0;color:#9291a0;font-size:10px;line-height:1.55}.footer-note{margin-top:24px;color:#777786;font-size:10px}@media(max-width:850px){.main{padding:0 24px 40px}.templates{grid-template-columns:1fr}}@media(max-width:600px){.sidebar{width:60px;padding:16px 7px}.brand{justify-content:center;padding:0 0 23px}.brand-name,.label,.nav-label,.profile{display:none}.nav a{justify-content:center;padding:11px 0}.main{margin-left:60px;padding:0 15px 35px}.topbar{height:60px}.welcome{padding-top:28px}.welcome h1{font-size:23px}.project-actions .button span{display:none}}
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f2f1f8;background:#0b0c12;font-synthesis:none;--muted:#9291a0;--line:#ffffff13;--purple:#7966ed;--surface:#11121a;--surface-raised:#151620;--text:#f2f1f8;--accent:#7966ed}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% -20%,#6652cf20,transparent 42%),#0b0c12;color:var(--text)}body.light{--text:#20202b;--muted:#686877;--line:#17172820;--surface:#fff;--surface-raised:#f5f4fa;background:#f4f3f8;color:var(--text)}
+    .layout{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:230px;display:flex;flex-direction:column;padding:22px 15px;background:#0e0f15;border-right:1px solid var(--line)}body.light .sidebar{background:#fff}.brand{display:flex;align-items:center;gap:11px;padding:0 9px 28px;color:var(--text);text-decoration:none;font-size:16px;font-weight:750}.mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(140deg,#9b88ff,#5943d8);font-size:18px}.label{margin:4px 10px 10px;color:#686978;font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}.nav{display:grid;gap:4px}.nav a{display:flex;gap:11px;align-items:center;padding:11px;border-radius:8px;color:#a6a6b5;text-decoration:none;font-size:12px}.nav a:hover,.nav a.active{background:#7866ed1b;color:#e3ddff}.spacer{flex:1}.profile{padding:14px 8px 0;border-top:1px solid var(--line);color:#aaa;font-size:11px;line-height:1.5}
+    .main{max-width:1400px;margin-left:230px;padding:0 48px 45px}.topbar{height:70px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);color:#aaa;font-size:12px}.button{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#ffffff09;color:var(--text);text-decoration:none;font:inherit;font-size:12px;cursor:pointer}.button:hover{background:#ffffff15}.button.primary{border-color:#7966ed;background:linear-gradient(135deg,#8270f3,#634dcc);color:white}.button.danger{color:#ffb5b5}.welcome{padding:38px 0 25px}.welcome h1{margin:0 0 7px;font-size:28px;letter-spacing:-.04em}.welcome p,.section-head p{margin:0;color:var(--muted);font-size:12px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:22px 0 13px}.section-head h2{margin:0;font-size:15px}.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0}.search{flex:1;min-width:190px;height:39px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:12px}.select{height:39px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:12px}.stats{display:flex;gap:10px;margin:0 0 14px}.stat{padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);font-size:11px}.stat strong{margin-right:5px;color:var(--text);font-size:14px}
+    .project-list{overflow:hidden;border:1px solid var(--line);border-radius:11px;background:var(--surface)}.project-list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;overflow:visible;border:0;background:transparent}.project{min-height:68px;display:flex;align-items:center;gap:13px;padding:12px 15px;border-bottom:1px solid var(--line)}.project:last-child{border-bottom:0}.grid .project{min-height:160px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:16px}.project-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:9px;background:#806df01b;color:#b7aaff;font-size:17px}.project-copy{flex:1;min-width:0}.project-copy strong{display:block;overflow:hidden;color:var(--text);font-size:12px;text-overflow:ellipsis;white-space:nowrap}.project-copy small{display:block;margin-top:4px;color:var(--muted);font-size:10px}.project-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.project-actions .button{min-height:32px;padding:0 10px;font-size:10px}.favorite{color:#ffd36e}.empty{padding:27px;text-align:center;color:var(--muted);font-size:12px}.templates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.template{min-height:128px;padding:16px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(145deg,var(--surface-raised),var(--surface))}.template-icon{width:35px;height:35px;display:grid;place-items:center;margin-bottom:12px;border-radius:9px;background:#806df01b;color:#b7aaff;font-size:16px}.template h3{margin:0 0 5px;font-size:12px}.template p{margin:0;color:var(--muted);font-size:10px;line-height:1.55}.footer-note{margin-top:24px;color:#777786;font-size:10px}.settings-panel{display:none;margin-top:28px;padding:20px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}.settings-panel.visible{display:block}.settings-panel h2{margin:0 0 6px;font-size:16px}.settings-panel p{color:var(--muted);font-size:12px}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0;border-bottom:1px solid var(--line)}.setting-row:last-child{border:0}.setting-row strong{display:block;font-size:12px}.setting-row small{display:block;margin-top:4px;color:var(--muted);font-size:10px}.settings-actions{display:flex;flex-wrap:wrap;gap:8px}
+    @media(max-width:850px){.main{padding:0 24px 35px}.templates{grid-template-columns:1fr}.sidebar{width:190px}.main{margin-left:190px}}@media(max-width:600px){.sidebar{width:58px;padding:16px 7px}.brand{justify-content:center;padding:0 0 23px}.brand-name,.label,.nav-label,.profile{display:none}.nav a{justify-content:center;padding:11px 0}.main{margin-left:58px;padding:0 15px 30px}.topbar{height:60px}.welcome{padding-top:27px}.welcome h1{font-size:23px}.project{flex-wrap:wrap}.project-actions{width:100%;justify-content:flex-start}.stats{flex-wrap:wrap}}
   </style>
 </head>
 <body>
@@ -14,42 +19,97 @@
     <aside class="sidebar" aria-label="Main navigation">
       <a class="brand" href="home.html"><span class="mark">V</span><span class="brand-name">VeloxForge</span></a>
       <div class="label">Workspace</div>
-      <nav class="nav"><a class="active" href="home.html"><span>⌂</span><span class="nav-label">Home</span></a><a href="#projects"><span>▤</span><span class="nav-label">My projects</span></a><a href="#templates"><span>▦</span><span class="nav-label">Templates</span></a></nav>
-      <div class="label" style="margin-top:25px">Create</div><nav class="nav"><a href="index.html?new=1"><span>＋</span><span class="nav-label">New project</span></a></nav>
+      <nav class="nav" aria-label="Workspace">
+        <a class="active" href="#home" data-view="home"><span aria-hidden="true">⌂</span><span class="nav-label">Home</span></a>
+        <a href="#projects" data-view="projects"><span aria-hidden="true">▤</span><span class="nav-label">My projects</span></a>
+        <a href="#templates" data-view="templates"><span aria-hidden="true">▧</span><span class="nav-label">Templates</span></a>
+      </nav>
+      <div class="label" style="margin-top:25px">Create</div><nav class="nav"><a href="index.html?new=1"><span aria-hidden="true">＋</span><span class="nav-label">New project</span></a></nav>
+      <div class="label" style="margin-top:25px">Preferences</div><nav class="nav"><a href="#settings" data-view="settings" id="settings-link"><span aria-hidden="true">⚙</span><span class="nav-label">Settings</span></a></nav>
       <div class="spacer"></div><div class="profile">Local workspace · saved on this device</div>
     </aside>
-    <main class="main">
+    <main class="main" id="home-view">
       <header class="topbar"><span>Workspace / Home</span><a class="button primary" href="index.html?new=1">＋ New project</a></header>
       <section class="welcome"><h1>Your projects.</h1><p>Create a fresh canvas or continue working on a saved project.</p></section>
       <section id="projects">
-        <div class="section-head"><div><h2>Recent projects</h2><p>Each project has its own saved canvas and script.</p></div></div>
+        <div class="section-head"><div><h2>Recent projects</h2><p>Search, organize, and manage your saved canvases.</p></div></div>
+        <div class="stats" aria-label="Project statistics"><div class="stat"><strong id="project-count">0</strong> projects</div><div class="stat"><strong id="favorite-count">0</strong> favorites</div><div class="stat"><strong id="element-count">0</strong> canvas elements</div></div>
+        <div class="toolbar"><input id="project-search" class="search" type="search" placeholder="Search projects…" aria-label="Search projects"><select id="sort-projects" class="select" aria-label="Sort projects"><option value="recent">Recently updated</option><option value="oldest">Oldest updated</option><option value="name">Name A–Z</option></select><button class="button" id="favorites-filter" type="button" aria-pressed="false">☆ Favorites</button><button class="button" id="view-toggle" type="button" aria-label="Switch project layout">▦ Grid view</button></div>
         <div class="project-list" id="project-list" aria-live="polite"></div>
       </section>
       <section class="section" id="templates">
         <div class="section-head"><div><h2>Start with a template</h2><p>These will open a fresh canvas, ready for you to build.</p></div></div>
-        <div class="templates"><article class="template"><div class="template-icon">▱</div><h3>Blank canvas</h3><p>Start from scratch with a clean project and empty canvas.</p></article><article class="template"><div class="template-icon">▧</div><h3>Landing page</h3><p>Start a new project and add your own landing page elements.</p></article><article class="template"><div class="template-icon">◉</div><h3>App interface</h3><p>Start a separate project for an application interface concept.</p></article></div>
+        <div class="templates"><article class="template"><div class="template-icon">▱</div><h3>Blank canvas</h3><p>Start from scratch with a clean project and empty canvas.</p></article><article class="template"><div class="template-icon">▤</div><h3>Landing page</h3><p>Start a new project and add your own landing page elements.</p></article><article class="template"><div class="template-icon">▧</div><h3>App interface</h3><p>Start a separate project for an application interface concept.</p></article></div>
+      </section>
+      <section class="settings-panel" id="settings-panel" aria-labelledby="settings-heading">
+        <h2 id="settings-heading">Workspace settings</h2><p>Manage your local preferences and project library.</p>
+        <div class="setting-row"><div><strong>Appearance</strong><small>Choose the look of your workspace.</small></div><button class="button" id="theme-toggle" type="button">Switch to light theme</button></div>
+        <div class="setting-row"><div><strong>Project library backup</strong><small>Export or restore projects stored in this browser.</small></div><div class="settings-actions"><button class="button" id="export-library" type="button">Export backup</button><button class="button" id="import-library" type="button">Import backup</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></div>
+        <div class="setting-row"><div><strong>Delete all projects</strong><small>This permanently clears this device's local project library.</small></div><button class="button danger" id="clear-library" type="button">Clear library</button></div>
       </section>
       <p class="footer-note">Projects are saved locally in this app on this device.</p>
     </main>
   </div>
   <script>
     (() => {
-      const key = 'veloxforge-project-library-v1';
-      const list = document.querySelector('#project-list');
-      const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-      try {
-        const library = JSON.parse(localStorage.getItem(key) || '{"projects":{}}');
-        const projects = Object.values(library.projects || {}).sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-        if (!projects.length) { list.innerHTML = '<div class="empty">No saved projects yet. Use <strong>＋ New project</strong> to create a blank one.</div>'; return; }
-        list.innerHTML = projects.map((project) => {
-          const href = `index.html?project=${encodeURIComponent(project.id)}`;
-          const date = project.updatedAt ? new Date(project.updatedAt).toLocaleString() : 'Saved locally';
-          return `<article class="project"><span class="project-icon" aria-hidden="true">▱</span><span class="project-copy"><strong>${escapeHtml(project.name || 'Untitled project')}</strong><small>Updated ${escapeHtml(date)}</small></span><span class="project-actions"><a class="button" href="${href}">Open</a></span></article>`;
+      const key='veloxforge-project-library-v1';
+      const list=document.querySelector('#project-list');
+      const search=document.querySelector('#project-search');
+      const sort=document.querySelector('#sort-projects');
+      const settings=document.querySelector('#settings-panel');
+      let library;
+      let favoritesOnly=false;
+      let gridView=localStorage.getItem('veloxforge-project-view')==='grid';
+      const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      function readLibrary(){const data=JSON.parse(localStorage.getItem(key)||'{"projects":{}}');if(!data||typeof data!=='object'||!data.projects||typeof data.projects!=='object')throw new Error('Invalid project library');return data;}
+      function persist(){localStorage.setItem(key,JSON.stringify(library));}
+      function render(){
+        const all=Object.values(library.projects||{});
+        document.querySelector('#project-count').textContent=all.length;
+        document.querySelector('#favorite-count').textContent=all.filter(project=>project.favorite).length;
+        document.querySelector('#element-count').textContent=all.reduce((total,project)=>total+(Array.isArray(project.elements)?project.elements.length:0),0);
+        const query=search.value.trim().toLowerCase();
+        let projects=all.filter(project=>(project.name||'Untitled project').toLowerCase().includes(query)&&(!favoritesOnly||project.favorite));
+        projects.sort((a,b)=>sort.value==='name'?(a.name||'').localeCompare(b.name||''):sort.value==='oldest'?(a.updatedAt||0)-(b.updatedAt||0):(b.updatedAt||0)-(a.updatedAt||0));
+        list.classList.toggle('grid',gridView);
+        document.querySelector('#view-toggle').textContent=gridView?'☰ List view':'▦ Grid view';
+        if(!projects.length){list.innerHTML=`<div class="empty">${all.length?'No projects match your search.':'No saved projects yet. Use <strong>＋ New project</strong> to create a blank one.'}</div>`;return;}
+        list.innerHTML=projects.map(project=>{
+          const href=`index.html?project=${encodeURIComponent(project.id)}`;
+          const date=project.updatedAt?new Date(project.updatedAt).toLocaleString():'Saved locally';
+          const name=escapeHtml(project.name||'Untitled project');
+          return `<article class="project" data-project-id="${escapeHtml(project.id)}"><span class="project-icon" aria-hidden="true">▱</span><span class="project-copy"><strong>${name}</strong><small>Updated ${escapeHtml(date)} · ${(Array.isArray(project.elements)?project.elements.length:0)} elements</small></span><span class="project-actions"><button class="button favorite${project.favorite?' favorite-on':''}" type="button" data-action="favorite" aria-label="${project.favorite?'Remove from':'Add to'} favorites">${project.favorite?'★':'☆'}</button><button class="button" type="button" data-action="rename">Rename</button><button class="button" type="button" data-action="delete">Delete</button><a class="button primary" href="${href}">Open</a></span></article>`;
         }).join('');
-      } catch (error) {
-        console.error('Could not read the local project library', error);
-        list.innerHTML = '<div class="empty">Could not read local project storage. Try restarting VeloxForge.</div>';
       }
+      try{library=readLibrary();}catch(error){console.error('Could not read the local project library',error);library={projects:{}};list.innerHTML='<div class="empty">Could not read local project storage. Try restarting VeloxForge.</div>';}
+      render();
+      search.addEventListener('input',render);sort.addEventListener('change',render);
+      document.querySelector('#favorites-filter').addEventListener('click',event=>{favoritesOnly=!favoritesOnly;event.currentTarget.setAttribute('aria-pressed',String(favoritesOnly));event.currentTarget.classList.toggle('primary',favoritesOnly);render();});
+      document.querySelector('#view-toggle').addEventListener('click',()=>{gridView=!gridView;localStorage.setItem('veloxforge-project-view',gridView?'grid':'list');render();});
+      list.addEventListener('click',event=>{
+        const button=event.target.closest('[data-action]');if(!button)return;
+        const card=button.closest('[data-project-id]');const project=library.projects[card.dataset.projectId];if(!project)return;
+        if(button.dataset.action==='favorite'){project.favorite=!project.favorite;persist();render();}
+        if(button.dataset.action==='rename'){const name=prompt('Rename project:',project.name||'Untitled project');if(name===null)return;const clean=name.trim();if(!clean){alert('Project name cannot be empty.');return;}project.name=clean;project.updatedAt=Date.now();persist();render();}
+        if(button.dataset.action==='delete'&&confirm(`Delete “${project.name||'Untitled project'}”? This cannot be undone.`)){delete library.projects[project.id];persist();render();}
+      });
+      document.querySelectorAll('.nav a[data-view]').forEach(link=>link.addEventListener('click',()=>{
+        document.querySelectorAll('.nav a[data-view]').forEach(item=>item.classList.remove('active'));link.classList.add('active');
+        const isSettings=link.dataset.view==='settings';settings.classList.toggle('visible',isSettings);
+        document.querySelector('#projects').hidden=isSettings;document.querySelector('#templates').hidden=isSettings;document.querySelector('.welcome').hidden=isSettings;
+        document.querySelector('.topbar span').textContent=`Workspace / ${isSettings?'Settings':link.dataset.view==='templates'?'Templates':link.dataset.view==='projects'?'My projects':'Home'}`;
+        if(!isSettings&&link.dataset.view==='templates')document.querySelector('#templates').scrollIntoView({behavior:'smooth'});
+        if(!isSettings&&link.dataset.view==='projects')document.querySelector('#projects').scrollIntoView({behavior:'smooth'});
+      }));
+      const themeKey='veloxforge-home-theme';
+      function applyTheme(theme){document.body.classList.toggle('light',theme==='light');document.querySelector('#theme-toggle').textContent=theme==='light'?'Switch to dark theme':'Switch to light theme';localStorage.setItem(themeKey,theme);}
+      applyTheme(localStorage.getItem(themeKey)||'dark');
+      document.querySelector('#theme-toggle').addEventListener('click',()=>applyTheme(document.body.classList.contains('light')?'dark':'light'));
+      document.querySelector('#export-library').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({format:'veloxforge-library-v1',projects:library.projects},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='veloxforge-projects-backup.json';link.click();URL.revokeObjectURL(url);});
+      document.querySelector('#import-library').addEventListener('click',()=>document.querySelector('#import-file').click());
+      document.querySelector('#import-file').addEventListener('change',event=>{const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);const projects=backup.projects;if(!projects||typeof projects!=='object'||Array.isArray(projects))throw new Error('Invalid backup');const incoming=Object.values(projects);if(incoming.some(project=>!project||typeof project.id!=='string'))throw new Error('Invalid project entry');if(!confirm(`Import ${incoming.length} project(s)? Projects with matching IDs will be replaced.`))return;library.projects={...library.projects,...projects};persist();render();alert('Project backup imported.');}catch(error){alert('Could not import that backup. Please choose a VeloxForge JSON backup.');}finally{event.target.value='';}};reader.readAsText(file);});
+      document.querySelector('#clear-library').addEventListener('click',()=>{if(!Object.keys(library.projects).length){alert('Your project library is already empty.');return;}if(!confirm('Delete every project saved on this device? This cannot be undone.'))return;library.projects={};persist();render();});
+      window.addEventListener('storage',event=>{if(event.key===key){try{library=readLibrary();render();}catch(error){console.error(error);}}});
     })();
   </script>
 </body>
