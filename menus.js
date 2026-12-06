@@ -12,7 +12,6 @@
     .menu-item:hover,.menu-item:focus-visible { outline:0; color:white; background:#292d3a; }
     .menu-shortcut { color:#7e8798; font-size:10px; }
     .menu-divider { height:1px; margin:4px 3px; background:#ffffff12; }
-    @media(max-width:620px) { .menu-trigger { padding:0 7px; font-size:11px; } .toolbar { gap:6px; padding:0 9px; } .brand { gap:6px; font-size:13px; } .brand-mark { width:29px;height:29px; } .toolbar-actions { gap:5px; } .toolbar-actions .button { min-height:34px;padding:0 9px;font-size:11px; } }
   `;
   document.head.append(style);
 
@@ -24,15 +23,9 @@
   bar.className = 'menu-bar';
   bar.setAttribute('aria-label', 'Editor menus');
   const definitions = {
-    File: [
-      ['New project', 'new'], ['Open projects', 'home'], ['separator'], ['Save', 'save', 'Ctrl+S'], ['separator'], ['Exit editor', 'exit']
-    ],
-    Edit: [
-      ['Undo', 'undo', 'Ctrl+Z'], ['Redo', 'redo', 'Ctrl+Y'], ['separator'], ['Select all code', 'selectAll', 'Ctrl+A']
-    ],
-    View: [
-      ['Toggle Explorer', 'explorer'], ['Toggle Properties', 'properties'], ['separator'], ['Refresh preview', 'run'], ['Toggle fullscreen', 'fullscreen']
-    ]
+    File: [['New project', 'new'], ['Open projects', 'home'], ['separator'], ['Save', 'save', 'Ctrl+S'], ['separator'], ['Exit editor', 'exit']],
+    Edit: [['Undo', 'undo', 'Ctrl+Z'], ['Redo', 'redo', 'Ctrl+Y'], ['separator'], ['Select all code', 'selectAll', 'Ctrl+A']],
+    View: [['Toggle Explorer', 'explorer'], ['Toggle Properties', 'properties'], ['separator'], ['Refresh preview', 'run'], ['Toggle fullscreen', 'fullscreen']]
   };
 
   for (const [label, items] of Object.entries(definitions)) {
@@ -42,10 +35,11 @@
     trigger.className = 'menu-trigger'; trigger.type = 'button'; trigger.textContent = label;
     trigger.setAttribute('aria-haspopup', 'true'); trigger.setAttribute('aria-expanded', 'false');
     const popover = document.createElement('div');
-    popover.className = 'menu-popover'; popover.hidden = true;
-    popover.setAttribute('role', 'menu');
+    popover.className = 'menu-popover'; popover.hidden = true; popover.setAttribute('role', 'menu');
     for (const item of items) {
-      if (item[0] === 'separator') { const divider = document.createElement('div'); divider.className = 'menu-divider'; divider.setAttribute('role', 'separator'); popover.append(divider); continue; }
+      if (item[0] === 'separator') {
+        const divider = document.createElement('div'); divider.className = 'menu-divider'; popover.append(divider); continue;
+      }
       const button = document.createElement('button');
       button.className = 'menu-item'; button.type = 'button'; button.setAttribute('role', 'menuitem'); button.dataset.action = item[1];
       button.innerHTML = `<span>${item[0]}</span>${item[2] ? `<span class="menu-shortcut">${item[2]}</span>` : ''}`;
@@ -68,10 +62,10 @@
     switch (action) {
       case 'new': location.href = 'index.html?new=1'; break;
       case 'home': location.href = 'home.html'; break;
-      case 'save': document.querySelector('#save-button')?.click(); break;
       case 'exit': location.href = 'home.html'; break;
-      case 'undo': if (editor) { editor.focus(); document.execCommand('undo'); } break;
-      case 'redo': if (editor) { editor.focus(); document.execCommand('redo'); } break;
+      case 'save': document.querySelector('#save-button')?.click(); break;
+      case 'undo': window.veloxForgeUndo?.(); break;
+      case 'redo': window.veloxForgeRedo?.(); break;
       case 'selectAll': if (editor) { editor.focus(); editor.select(); } break;
       case 'explorer': { const panel = document.querySelector('.file-panel'); if (panel) panel.hidden = !panel.hidden; break; }
       case 'properties': { const panel = document.querySelector('.properties-panel'); if (panel) panel.hidden = !panel.hidden; break; }
@@ -85,12 +79,4 @@
     if (button) runAction(button.dataset.action);
   });
   document.addEventListener('click', (event) => { if (!event.target.closest('.menu-bar')) closeMenus(); });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') { closeMenus(); return; }
-    if (!(event.ctrlKey || event.metaKey)) return;
-    const key = event.key.toLowerCase();
-    if (key === 's') { event.preventDefault(); runAction('save'); }
-    else if (key === 'z' && !event.shiftKey) { event.preventDefault(); runAction('undo'); }
-    else if (key === 'y' || (key === 'z' && event.shiftKey)) { event.preventDefault(); runAction('redo'); }
-  });
 })();
