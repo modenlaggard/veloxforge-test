@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=VeloxForge
+Comment=Lightweight visual interface builder
+Exec=veloxforge
+Icon=veloxforge
+Terminal=false
+Categories=Development;IDE;
+StartupNotify=true
