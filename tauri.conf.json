@@ -9,9 +9,10 @@
   "app": {
     "windows": [
       {
-        "title": "VeloxForge Studio",
+        "title": "VeloxForge",
+        "url": "home.html",
         "width": 1280,
-        "height": 800,
+        "height": 860,
         "minWidth": 760,
         "minHeight": 520,
         "resizable": true
@@ -27,6 +28,6 @@
     "category": "DeveloperTool",
     "shortDescription": "A lightweight visual app builder",
     "longDescription": "Design, style, and preview small interfaces with a visual canvas and script editor.",
-    "icon": []
+    "icon": ["icons/icon.png"]
   }
 }
