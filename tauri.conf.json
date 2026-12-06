@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "VeloxForge",
+  "version": "0.1.0",
+  "identifier": "com.veloxforge.studio",
+  "build": {
+    "frontendDist": "."
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "VeloxForge Studio",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 760,
+        "minHeight": 520,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "DeveloperTool",
+    "shortDescription": "A lightweight visual app builder",
+    "longDescription": "Design, style, and preview small interfaces with a visual canvas and script editor.",
+    "icon": []
+  }
+}
