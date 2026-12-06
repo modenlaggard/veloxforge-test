@@ -25,7 +25,7 @@
   bar.setAttribute('aria-label', 'Editor menus');
   const definitions = {
     File: [
-      ['New project', 'new'], ['Open projects', 'home'], ['separator'], ['Save', 'save', 'Ctrl+S']
+      ['New project', 'new'], ['Open projects', 'home'], ['separator'], ['Save', 'save', 'Ctrl+S'], ['separator'], ['Exit editor', 'exit']
     ],
     Edit: [
       ['Undo', 'undo', 'Ctrl+Z'], ['Redo', 'redo', 'Ctrl+Y'], ['separator'], ['Select all code', 'selectAll', 'Ctrl+A']
@@ -69,6 +69,7 @@
       case 'new': location.href = 'index.html?new=1'; break;
       case 'home': location.href = 'home.html'; break;
       case 'save': document.querySelector('#save-button')?.click(); break;
+      case 'exit': location.href = 'home.html'; break;
       case 'undo': if (editor) { editor.focus(); document.execCommand('undo'); } break;
       case 'redo': if (editor) { editor.focus(); document.execCommand('redo'); } break;
       case 'selectAll': if (editor) { editor.focus(); editor.select(); } break;
