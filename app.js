@@ -89,7 +89,7 @@ function buildPreviewDocument() {
  document.addEventListener('pointerdown',event=>{
   const node=event.target.closest('[data-element-id]');
   if(!node||event.button!==0)return;
-  event.preventEvent();
+  event.preventDefault();
   node.setPointerCapture?.(event.pointerId);
   parent.postMessage({type:'canvas-drag-start',id:node.dataset.elementId,x:event.clientX,y:event.clientY},'*');
 },true);
