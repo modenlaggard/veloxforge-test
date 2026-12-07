@@ -196,10 +196,14 @@ propertiesForm.addEventListener("input", (event) => {
   else if (["name", "text", "textColor", "backgroundColor", "fontWeight", "textAlign"].includes(name)) element[name] = value;
   renderTree(); updateCanvasElement(element); persist();
 });
-selectionBox.addEventListener("pointerdown", (event) => {
-  if (event.button !== 0) return;
-  const element = selectedElement(); if (!element || element.type === "Script") return;
-  const handle = event.target.closest("[data-resize]"); beginDrag(element, event.clientX, event.clientY, handle?.dataset.resize || "move"); event.preventDefault();
+selectionBox.addEventListener("pointerdown",(event)=>{
+  if(event.button!==0)return;
+  const element=selectedElement();
+  if(!element||element.type==="Script")return;
+  const handle=event.target.closest("[data-resize]");
+  selectionBox.setPointerCapture?.(event.pointerId);
+  beginDrag(element,event.clientX,event.clientY,handle?.dataset.resize||"move");
+  event.preventDefault();
 });
 window.addEventListener("pointermove", (event) => { if (dragState?.source === "ui") moveElement(event.clientX, event.clientY); });
 window.addEventListener("pointerup", () => { if (dragState?.source === "ui") stopDrag(); });
