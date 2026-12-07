@@ -31,6 +31,7 @@ function persistLibrary() { localStorage.setItem(LIBRARY_KEY, JSON.stringify(lib
 let library = readLibrary();
 const params = new URLSearchParams(location.search);
 let projectId = params.get("project");
+let currentProject;
 if (params.get("new") === "1") {
   currentProject = makeProject();
   library.projects[currentProject.id] = currentProject;
@@ -83,23 +84,102 @@ function makeElementMarkup(element) {
   if (element.type === "Scrolling Frame") return `<div ${common} class="scene-element scene-scroll"><div class="scene-label">${text}</div><div class="scroll-content">Scrollable area</div></div>`;
   return `<div ${common} class="scene-element scene-frame">${text}</div>`;
 }
+
 function buildPreviewDocument() {
   const markup = elements.map(makeElementMarkup).join("\n");
   const script = project.script.replace(/<\/script/gi, "<\\/script");
- document.addEventListener('pointerdown',event=>{
-  const node=event.target.closest('[data-element-id]');
-  if(!node||event.button!==0)return;
+  return `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; min-height: 100%; margin: 0; }
+    body { position: relative; overflow: auto; background: #fff; font: 14px system-ui, sans-serif; color: #334155; }
+    .scene-element { position: absolute; margin: 0; padding: 8px; cursor: move; outline: 0; touch-action: none; user-select: none; overflow: hidden; }
+    .scene-element:focus { outline: 1px solid #7563ef; }
+    .scene-text { display: flex; align-items: center; }
+    .scene-frame { border: 1px dashed #a69bda; }
+    .scene-input { border: 1px solid #b9c0ce; }
+    .scene-scroll { overflow: auto; border: 1px solid #b9c0ce; }
+    .scene-label { font-weight: 600; }
+    .scroll-content { padding-top: 10px; }
+  </style>
+</head>
+<body>
+${markup}
+<script>
+let activePointerId = null;
+
+document.addEventListener('pointerdown', event => {
+  const node = event.target.closest('[data-element-id]');
+  if (!node || event.button !== 0) return;
   event.preventDefault();
-  node.setPointerCapture?.(event.pointerId);
-  parent.postMessage({type:'canvas-drag-start',id:node.dataset.elementId,x:event.clientX,y:event.clientY},'*');
-},true);
-document.addEventListener('pointermove',event=>{
-  if(event.buttons&1)parent.postMessage({type:'canvas-drag-move',x:event.clientX,y:event.clientY},'*');
-},true);
-function endPointer(event){parent.postMessage({type:'canvas-drag-end',x:event.clientX,y:event.clientY},'*')}
-document.addEventListener('pointerup',endPointer,true);
-document.addEventListener('pointercancel',endPointer,true);
+  activePointerId = event.pointerId;
+  try { node.setPointerCapture(event.pointerId); } catch (error) {}
+  parent.postMessage({
+    type: 'canvas-drag-start',
+    id: node.dataset.elementId,
+    x: event.clientX,
+    y: event.clientY
+  }, '*');
+}, true);
+
+document.addEventListener('pointermove', event => {
+  if (activePointerId !== event.pointerId) return;
+  if (!(event.buttons & 1)) return;
+  parent.postMessage({
+    type: 'canvas-drag-move',
+    x: event.clientX,
+    y: event.clientY
+  }, '*');
+}, true);
+
+function endPointer(event) {
+  if (activePointerId !== event.pointerId) return;
+  activePointerId = null;
+  parent.postMessage({
+    type: 'canvas-drag-end',
+    x: event.clientX,
+    y: event.clientY
+  }, '*');
 }
+
+document.addEventListener('pointerup', endPointer, true);
+document.addEventListener('pointercancel', endPointer, true);
+
+window.addEventListener('message', event => {
+  if (event.data?.type !== 'update-element') return;
+  const item = event.data.element;
+  const node = document.getElementById('scene-' + item.id);
+  if (!node) return;
+  Object.assign(node.style, {
+    left: item.x + 'px',
+    top: item.y + 'px',
+    width: item.width + 'px',
+    height: item.height + 'px',
+    color: item.textColor,
+    backgroundColor: item.backgroundColor,
+    fontSize: item.fontSize + 'px',
+    fontWeight: item.fontWeight,
+    textAlign: item.textAlign,
+    borderRadius: item.borderRadius + 'px'
+  });
+  if (node.matches('input')) {
+    node.placeholder = item.text || item.name;
+    node.setAttribute('aria-label', item.text || item.name);
+  } else if (!node.classList.contains('scene-scroll')) {
+    node.textContent = item.text || item.name;
+  }
+});
+
+${script}
+<\/script>
+</body>
+</html>`;
+}
+
 function runProject() { preview.srcdoc = buildPreviewDocument(); }
 function persist() {
   currentProject.script = project.script;
@@ -134,7 +214,11 @@ function renderProperties(element) {
 }
 function placeSelection(element) {
   if (!element || element.type === "Script") { selectionBox.hidden = true; return; }
-  selectionBox.hidden = false; selectionBox.style.left = `${element.x - canvasStage.scrollLeft}px`; selectionBox.style.top = `${element.y - canvasStage.scrollTop}px`; selectionBox.style.width = `${element.width}px`; selectionBox.style.height = `${element.height}px`;
+  selectionBox.hidden = false;
+  selectionBox.style.left = `${element.x - canvasStage.scrollLeft}px`;
+  selectionBox.style.top = `${element.y - canvasStage.scrollTop}px`;
+  selectionBox.style.width = `${element.width}px`;
+  selectionBox.style.height = `${element.height}px`;
 }
 function selectElement(element) {
   selectedElementId = element.id; renderTree(); renderProperties(element);
@@ -196,23 +280,22 @@ propertiesForm.addEventListener("input", (event) => {
   else if (["name", "text", "textColor", "backgroundColor", "fontWeight", "textAlign"].includes(name)) element[name] = value;
   renderTree(); updateCanvasElement(element); persist();
 });
-selectionBox.addEventListener("pointerdown",(event)=>{
-  if(event.button!==0)return;
-  const element=selectedElement();
-  if(!element||element.type==="Script")return;
-  const handle=event.target.closest("[data-resize]");
-  selectionBox.setPointerCapture?.(event.pointerId);
-  beginDrag(element,event.clientX,event.clientY,handle?.dataset.resize||"move");
+selectionBox.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return;
+  const element = selectedElement(); if (!element || element.type === "Script") return;
+  const handle = event.target.closest("[data-resize]");
+  try { selectionBox.setPointerCapture(event.pointerId); } catch (error) {}
+  beginDrag(element, event.clientX, event.clientY, handle?.dataset.resize || "move");
   event.preventDefault();
 });
 window.addEventListener("pointermove", (event) => { if (dragState?.source === "ui") moveElement(event.clientX, event.clientY); });
-window.addEventListener("pointerup", () => { if (dragState?.source === "ui") stopDrag(); });
+window.addEventListener("pointerup", (event) => { if (dragState?.source === "ui") { moveElement(event.clientX, event.clientY); stopDrag(); } });
 window.addEventListener("pointercancel", () => { if (dragState?.source === "ui") stopDrag(); });
 canvasStage.addEventListener("scroll", () => placeSelection(selectedElement()));
 editor.addEventListener("input", () => { project.script = editor.value; editorStatus.textContent = "Unsaved"; editorStatus.className = "status"; });
 editor.addEventListener("keydown", (event) => {
   if (event.key === "Tab") { event.preventDefault(); editor.setRangeText("  ", editor.selectionStart, editor.selectionEnd, "end"); editor.dispatchEvent(new Event("input")); }
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") { event.preventDefault(); saveProject(); }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") { event.preventEvent(); saveProject(); }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "enter") { event.preventDefault(); runProject(); }
 });
 function saveProject() { project.script = editor.value; persist(); editorStatus.textContent = "Saved"; editorStatus.className = "status saved"; }
