@@ -86,12 +86,19 @@ function makeElementMarkup(element) {
 function buildPreviewDocument() {
   const markup = elements.map(makeElementMarkup).join("\n");
   const script = project.script.replace(/<\/script/gi, "<\\/script");
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{width:100%;height:100%;min-height:100%;margin:0}body{position:relative;overflow:auto;background:#fff;font:14px system-ui,sans-serif;color:#334155}.scene-element{position:absolute;margin:0;padding:8px;cursor:move;outline:0;touch-action:none;user-select:none;overflow:hidden}.scene-element:focus{outline:1px solid #7563ef}.scene-text{display:flex;align-items:center}.scene-frame{border:1px dashed #a69bda}.scene-input{border:1px solid #b9c0ce}.scene-scroll{overflow:auto;border:1px solid #b9c0ce}.scene-label{font-weight:600}.scroll-content{padding-top:10px}</style></head><body>${markup}<script>
-    document.addEventListener('pointerdown',event=>{const node=event.target.closest('[data-element-id]');if(!node)return;event.preventDefault();parent.postMessage({type:'canvas-drag-start',id:node.dataset.elementId,x:event.clientX,y:event.clientY},'*')},true);
-    document.addEventListener('pointermove',event=>{if(event.buttons)parent.postMessage({type:'canvas-drag-move',x:event.clientX,y:event.clientY},'*')},true);
-    function endPointer(event){parent.postMessage({type:'canvas-drag-end',x:event.clientX,y:event.clientY},'*')}document.addEventListener('pointerup',endPointer,true);document.addEventListener('pointercancel',endPointer,true);
-    window.addEventListener('message',event=>{if(event.data?.type!=='update-element')return;const item=event.data.element;const node=document.getElementById('scene-'+item.id);if(!node)return;Object.assign(node.style,{left:item.x+'px',top:item.y+'px',width:item.width+'px',height:item.height+'px',color:item.textColor,backgroundColor:item.backgroundColor,fontSize:item.fontSize+'px',fontWeight:item.fontWeight,textAlign:item.textAlign,borderRadius:item.borderRadius+'px'});if(node.matches('input')){node.placeholder=item.text;node.setAttribute('aria-label',item.text)}else node.textContent=item.text||item.name});
-    ${script}<\/script></body></html>`;
+ document.addEventListener('pointerdown',event=>{
+  const node=event.target.closest('[data-element-id]');
+  if(!node||event.button!==0)return;
+  event.preventEvent();
+  node.setPointerCapture?.(event.pointerId);
+  parent.postMessage({type:'canvas-drag-start',id:node.dataset.elementId,x:event.clientX,y:event.clientY},'*');
+},true);
+document.addEventListener('pointermove',event=>{
+  if(event.buttons&1)parent.postMessage({type:'canvas-drag-move',x:event.clientX,y:event.clientY},'*');
+},true);
+function endPointer(event){parent.postMessage({type:'canvas-drag-end',x:event.clientX,y:event.clientY},'*')}
+document.addEventListener('pointerup',endPointer,true);
+document.addEventListener('pointercancel',endPointer,true);
 }
 function runProject() { preview.srcdoc = buildPreviewDocument(); }
 function persist() {
