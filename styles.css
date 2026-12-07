@@ -121,15 +121,43 @@ button { cursor: pointer; }
 .preview-heading { color: #535b69; background: #f3f5f8; border-bottom-color: #d7dbe3; }
 .preview-status { display: flex; align-items: center; gap: 7px; color: #697184; text-transform: none; letter-spacing: 0; }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #4dc47e; box-shadow: 0 0 8px rgba(77, 196, 126, .7); }
-.canvas-stage { position: relative; flex: 1; min-height: 0; overflow: auto; background: #fff; }
-#preview { display: block; width: 100%; height: 100%; min-height: 200px; border: 0; background: #fff; }
-.selection-box { position: absolute; z-index: 10;
-.selection-box::after { position: absolute; inset: -1px; border: 1px solid rgba(117, 99, 239, .28); content: ""; pointer-events: none; }
-.resize-handle { position: absolute; z-index: 11;
-.handle-nw { top: -5px; left: -5px; cursor: nw-resize; }
-.handle-ne { top: -5px; right: -5px; cursor: ne-resize; }
-.handle-sw { bottom: -5px; left: -5px; cursor: sw-resize; }
-.handle-se { right: -5px; bottom: -5px; cursor: se-resize; }
+.canvas-stage { position: relative; flex: 1; min-height: 0; overflow: auto; isolation: isolate; background: #fff; }
+#preview { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; min-height: 200px; border: 0; background: #fff; }
+.selection-box {
+  position: absolute;
+  z-index: 20;
+  box-sizing: border-box;
+  border: 2px solid #7563ef;
+  background: rgb(117 99 239 / 5%);
+  cursor: move;
+  touch-action: none;
+  pointer-events: auto;
+}
+.selection-box[hidden] { display: none !important; }
+.selection-box::after {
+  position: absolute;
+  inset: -2px;
+  border: 1px solid rgb(117 99 239 / 40%);
+  content: "";
+  pointer-events: none;
+}
+.resize-handle {
+  position: absolute;
+  z-index: 21;
+  display: block;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 2px;
+  background: #7563ef;
+  touch-action: none;
+  pointer-events: auto;
+}
+.handle-nw { top: -7px; left: -7px; cursor: nw-resize; }
+.handle-ne { top: -7px; right: -7px; cursor: ne-resize; }
+.handle-sw { bottom: -7px; left: -7px; cursor: sw-resize; }
+.handle-se { right: -7px; bottom: -7px; cursor: se-resize; }
 
 .properties-empty { padding: 14px 12px; color: #737c8e; font-size: 12px; line-height: 1.6; }
 .properties-form { padding: 14px 12px; }

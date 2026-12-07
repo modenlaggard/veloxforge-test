@@ -118,32 +118,19 @@ document.addEventListener('pointerdown', event => {
   event.preventDefault();
   activePointerId = event.pointerId;
   try { node.setPointerCapture(event.pointerId); } catch (error) {}
-  parent.postMessage({
-    type: 'canvas-drag-start',
-    id: node.dataset.elementId,
-    x: event.clientX,
-    y: event.clientY
-  }, '*');
+  parent.postMessage({ type: 'canvas-drag-start', id: node.dataset.elementId, x: event.clientX, y: event.clientY }, '*');
 }, true);
 
 document.addEventListener('pointermove', event => {
   if (activePointerId !== event.pointerId) return;
   if (!(event.buttons & 1)) return;
-  parent.postMessage({
-    type: 'canvas-drag-move',
-    x: event.clientX,
-    y: event.clientY
-  }, '*');
+  parent.postMessage({ type: 'canvas-drag-move', x: event.clientX, y: event.clientY }, '*');
 }, true);
 
 function endPointer(event) {
   if (activePointerId !== event.pointerId) return;
   activePointerId = null;
-  parent.postMessage({
-    type: 'canvas-drag-end',
-    x: event.clientX,
-    y: event.clientY
-  }, '*');
+  parent.postMessage({ type: 'canvas-drag-end', x: event.clientX, y: event.clientY }, '*');
 }
 
 document.addEventListener('pointerup', endPointer, true);
@@ -155,16 +142,9 @@ window.addEventListener('message', event => {
   const node = document.getElementById('scene-' + item.id);
   if (!node) return;
   Object.assign(node.style, {
-    left: item.x + 'px',
-    top: item.y + 'px',
-    width: item.width + 'px',
-    height: item.height + 'px',
-    color: item.textColor,
-    backgroundColor: item.backgroundColor,
-    fontSize: item.fontSize + 'px',
-    fontWeight: item.fontWeight,
-    textAlign: item.textAlign,
-    borderRadius: item.borderRadius + 'px'
+    left: item.x + 'px', top: item.y + 'px', width: item.width + 'px', height: item.height + 'px',
+    color: item.textColor, backgroundColor: item.backgroundColor, fontSize: item.fontSize + 'px',
+    fontWeight: item.fontWeight, textAlign: item.textAlign, borderRadius: item.borderRadius + 'px'
   });
   if (node.matches('input')) {
     node.placeholder = item.text || item.name;
@@ -214,21 +194,35 @@ function renderProperties(element) {
 }
 function placeSelection(element) {
   if (!element || element.type === "Script") { selectionBox.hidden = true; return; }
+  const stageRect = canvasStage.getBoundingClientRect();
+  const previewRect = preview.getBoundingClientRect();
+  const offsetLeft = previewRect.left - stageRect.left + canvasStage.scrollLeft;
+  const offsetTop = previewRect.top - stageRect.top + canvasStage.scrollTop;
   selectionBox.hidden = false;
-  selectionBox.style.left = `${element.x - canvasStage.scrollLeft}px`;
-  selectionBox.style.top = `${element.y - canvasStage.scrollTop}px`;
+  selectionBox.style.left = `${offsetLeft + element.x}px`;
+  selectionBox.style.top = `${offsetTop + element.y}px`;
   selectionBox.style.width = `${element.width}px`;
   selectionBox.style.height = `${element.height}px`;
 }
 function selectElement(element) {
   selectedElementId = element.id; renderTree(); renderProperties(element);
-  if (element.type === "Script") { editor.value = project.script; editorStatus.textContent = "Ready"; editorStatus.className = "status"; editorPanel.hidden = false; selectionBox.hidden = true; editor.focus(); }
-  else { editorPanel.hidden = true; placeSelection(element); }
+  if (element.type === "Script") {
+    editor.value = project.script;
+    editorStatus.textContent = "Ready";
+    editorStatus.className = "status";
+    editorPanel.hidden = false;
+    selectionBox.hidden = true;
+    editor.focus();
+  } else {
+    editorPanel.hidden = true;
+    placeSelection(element);
+  }
 }
 function updateCanvasElement(element) { preview.contentWindow?.postMessage({ type: "update-element", element: { ...element } }, "*"); placeSelection(element); }
 function beginDrag(element, x, y, mode = "move", source = "ui") {
   if (!element || element.type === "Script") return;
-  selectElement(element); dragState = { id: element.id, pointerX: x, pointerY: y, x: element.x, y: element.y, width: element.width, height: element.height, mode, source };
+  selectElement(element);
+  dragState = { id: element.id, pointerX: x, pointerY: y, x: element.x, y: element.y, width: element.width, height: element.height, mode, source };
 }
 function moveElement(x, y) {
   if (!dragState) return;
@@ -285,7 +279,7 @@ selectionBox.addEventListener("pointerdown", (event) => {
   const element = selectedElement(); if (!element || element.type === "Script") return;
   const handle = event.target.closest("[data-resize]");
   try { selectionBox.setPointerCapture(event.pointerId); } catch (error) {}
-  beginDrag(element, event.clientX, event.clientY, handle?.dataset.resize || "move");
+  beginDrag(element, event.clientX, event.clientY, handle?.dataset.resize || "move", "ui");
   event.preventDefault();
 });
 window.addEventListener("pointermove", (event) => { if (dragState?.source === "ui") moveElement(event.clientX, event.clientY); });
@@ -295,7 +289,7 @@ canvasStage.addEventListener("scroll", () => placeSelection(selectedElement()));
 editor.addEventListener("input", () => { project.script = editor.value; editorStatus.textContent = "Unsaved"; editorStatus.className = "status"; });
 editor.addEventListener("keydown", (event) => {
   if (event.key === "Tab") { event.preventDefault(); editor.setRangeText("  ", editor.selectionStart, editor.selectionEnd, "end"); editor.dispatchEvent(new Event("input")); }
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") { event.preventEvent(); saveProject(); }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") { event.preventDefault(); saveProject(); }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "enter") { event.preventDefault(); runProject(); }
 });
 function saveProject() { project.script = editor.value; persist(); editorStatus.textContent = "Saved"; editorStatus.className = "status saved"; }
